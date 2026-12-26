@@ -128,6 +128,8 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
       content: content.value,
       themeId: theme.value,
       errorCorrection: eccValue(),
+      minVersion: Number(document.getElementById("min-version").value),
+      maxVersion: Number(document.getElementById("max-version").value),
       ...layers,
       ...modules.read(theme.value, shapeValue(), layers),
       gradient: gradientControls.read(),
@@ -276,6 +278,16 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   theme.addEventListener("change", updatePreview);
   shapeGroup.addEventListener("change", updatePreview);
   eccGroup.addEventListener("change", updatePreview);
+  const minVersion = document.getElementById("min-version");
+  const maxVersion = document.getElementById("max-version");
+  minVersion.addEventListener("change", () => {
+    if (Number(minVersion.value) > Number(maxVersion.value)) maxVersion.value = minVersion.value;
+    updatePreview();
+  });
+  maxVersion.addEventListener("change", () => {
+    if (Number(maxVersion.value) < Number(minVersion.value)) minVersion.value = maxVersion.value;
+    updatePreview();
+  });
   codePlatformGroup.addEventListener("change", () => updateCodeExample(currentConfig));
 
 

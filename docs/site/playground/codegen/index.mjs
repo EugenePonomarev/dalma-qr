@@ -6,6 +6,9 @@ import { makeSwiftCode } from "./swift.mjs";
 
 export function generateExample(platform, config) {
   const example = platformExample(platform, config);
+  if ((config.minVersion !== 1 || config.maxVersion !== 40) && ["android-view", "compose", "ios", "swiftui"].includes(platform)) {
+    example.note += " This convenience API uses automatic QR versions. Use the Kotlin core example or Web API for explicit version bounds.";
+  }
   if (config.logo) {
     const hints = {
       web: "Call renderWithLogo with a base64 image data URI.",

@@ -6,7 +6,7 @@ export function bindHistory(document, controls, copy) {
   const get = id => document.getElementById(id);
   const undo = get("undo");
   const redo = get("redo");
-  const fields = ["content", "theme", "finder-outer-color", "finder-center-color"];
+  const fields = ["content", "min-version", "max-version", "theme", "finder-outer-color", "finder-center-color"];
   const toggles = ["finder-outer-custom", "finder-center-custom", "linear-mode", "solid-mode"];
   const groups = ["shape", "patterns", "zone", "finder-outer", "finder-center", "ecc", "surface", "output"];
   const radios = groups.map(name => [name, Array.from(document.getElementsByName(name))]);
@@ -45,7 +45,7 @@ export function bindHistory(document, controls, copy) {
     finish();
     restoring = true;
     try {
-      for (const id of fields) get(id).value = state.values[id];
+      for (const id of fields) get(id).value = state.values[id] ?? (id === "min-version" ? "1" : id === "max-version" ? "40" : "");
       for (const id of toggles) get(id).checked = state.checked[id];
       for (const [name, inputs] of radios) {
         inputs.find(input => input.value === state.selected[name]).checked = true;

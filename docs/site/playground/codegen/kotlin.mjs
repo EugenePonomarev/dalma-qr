@@ -7,6 +7,7 @@ export function makeAndroidCode(config) {
     "import io.github.eugeneponomarev.styledqr.core.QrCodeGenerator",
     "import io.github.eugeneponomarev.styledqr.core.QrErrorCorrectionLevel",
     ...finderImports(config),
+    ...(config.galleryRaster ? ["import io.github.eugeneponomarev.styledqr.render.QrRasterRenderOptions", "import io.github.eugeneponomarev.styledqr.render.QrRasterSizeMode"] : []),
     ...(config.modules.functionPatternStyle === null ? [] : [
       "import io.github.eugeneponomarev.styledqr.render.QrFunctionPatternStyle",
     ]),
@@ -28,8 +29,10 @@ export function makeAndroidCode(config) {
     "    val qrCode = QrCodeGenerator.encodeText(",
     "        text = content,",
     `        errorCorrection = QrErrorCorrectionLevel.${config.errorCorrection},`,
+    ...(config.minVersion !== 1 ? [`        minVersion = ${config.minVersion},`] : []),
+    ...(config.maxVersion !== 40 ? [`        maxVersion = ${config.maxVersion},`] : []),
     "    )",
-    config.logo
+    config.galleryRaster ? `    return SvgQrRenderer.renderWithRasterOptions(qrCode, QrRasterRenderOptions(sizePx = ${config.galleryRaster.sizePx}, sizeMode = QrRasterSizeMode.${config.galleryRaster.sizeMode}), style${config.logo ? ", logoDataUri = logoDataUri" : ""})` : config.logo
       ? "    return SvgQrRenderer.render(qrCode, style, logoDataUri = logoDataUri)"
       : "    return SvgQrRenderer.render(qrCode, style)",
     "}",

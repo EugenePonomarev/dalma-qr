@@ -22,6 +22,8 @@ const slider = (min, max) => s => typeof s === "string" && String(Number(s)) ===
 
 const schema = {
   values: {
+    "min-version": value => typeof value === "string" && /^(?:[1-9]|[1-3][0-9]|40)$/.test(value),
+    "max-version": value => typeof value === "string" && /^(?:[1-9]|[1-3][0-9]|40)$/.test(value),
     theme: oneOf("fintech", "aurora", "coffee", "cyber", "neon", "minimal", "wedding"),
     "finder-outer-color": hex, "finder-center-color": hex,
   },
@@ -55,8 +57,13 @@ export function parseSettings(text, allowPrivate = false) {
   const data = JSON.parse(text);
   if (data?.version !== 1) throw new Error("Unsupported settings version.");
   const allowed = allowPrivate ? ["version", "style", "content", "image"] : ["version", "style"];
-  allowed.push("builtinLogo");
-  if (("builtinLogo" in data && data.builtinLogo !== "dalma")
+  allowed.push("builtinLogo", "galleryLogo");
+  if (data.style?.values && typeof data.style.values === "object") {
+    data.style.values = { "min-version": "1", "max-version": "40", ...data.style.values };
+  }
+  if (Number(data.style?.values?.["min-version"]) > Number(data.style?.values?.["max-version"])
+      || ("galleryLogo" in data && !["logo-mark", "logo-monogram-mark", "logo-lighthouse-mark"].includes(data.galleryLogo))
+      || ("builtinLogo" in data && data.builtinLogo !== "dalma")
       || !Object.keys(data).every(key => allowed.includes(key)) || !matches(data.style, schema)
       || data.style.checked["solid-mode"] === data.style.checked["linear-mode"]
       || ("content" in data && (typeof data.content !== "string" || data.content.length > 100000))

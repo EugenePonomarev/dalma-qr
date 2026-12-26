@@ -28,7 +28,19 @@ export function bindSettings(document, snapshot, apply, copy) {
   let themes = [];
   function message(text) { status.textContent = text; }
   async function restoreSettings(data, request, persist = true) {
-    const asset = data.image ? await decodeLogo(data.image)
+    let galleryImage;
+    if (data.galleryLogo) {
+      const response = await fetch(`thumbnails/${data.galleryLogo}.png`);
+      if (!response.ok) throw new Error("Gallery logo unavailable");
+      const blob = await response.blob();
+      galleryImage = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+    const asset = galleryImage ? await decodeLogo(galleryImage) : data.image ? await decodeLogo(data.image)
       : data.builtinLogo === "dalma" ? await dalmaLogo() : undefined;
     if (request !== revision) return false;
     if (data.builtinLogo && !asset?.demo) throw new Error("Mismatched logo");

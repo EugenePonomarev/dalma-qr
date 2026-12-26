@@ -32,6 +32,8 @@ export function manifestToConfig(entry) {
     content: entry.encoding.payload,
     themeId: entry.themeId ?? "fintech",
     errorCorrection: entry.encoding.requestedErrorCorrection,
+    minVersion: entry.encoding.minVersion, maxVersion: entry.encoding.maxVersion,
+    galleryRaster: entry.rasterOptions,
     shape: themed ? null : SHAPE[s.moduleShape] ?? null,
     moduleScale: themed ? null : s.moduleScale,
     roundedModuleRadiusFraction: themed ? null : s.roundedModuleRadiusFraction,
@@ -57,14 +59,14 @@ export function manifestToConfig(entry) {
   });
 }
 
-/** Shareable Builder UI state for a manifest entry (the recipe's logo image stays private). */
+/** Shareable Builder UI state for a manifest entry (public gallery logos are referenced separately). */
 export function recipeState(entry) {
   const s = entry.style, themed = entry.themeId != null, g = s.foregroundGradient;
   const outerHex = themed ? null : hexOf(s.finderPatternAppearance.outerColor);
   const centerHex = themed ? null : hexOf(s.finderPatternAppearance.centerColor);
   const pct = v => Math.round(v * 100);
   return {
-    values: { theme: entry.themeId ?? "fintech", "finder-outer-color": outerHex ?? "#0b3a82", "finder-center-color": centerHex ?? "#0b3a82" },
+    values: { "min-version": String(entry.encoding.minVersion), "max-version": String(entry.encoding.maxVersion), theme: entry.themeId ?? "fintech", "finder-outer-color": outerHex ?? "#0b3a82", "finder-center-color": centerHex ?? "#0b3a82" },
     checked: { "finder-outer-custom": outerHex != null, "finder-center-custom": centerHex != null, "solid-mode": !g, "linear-mode": Boolean(g) },
     selected: {
       shape: themed ? "" : SHAPE[s.moduleShape] ?? "",
@@ -80,9 +82,17 @@ export function recipeState(entry) {
     gradient: g ? { colors: [hexOf(g.startColor), hexOf(g.endColor)], coords: [pct(g.start.x), pct(g.start.y), pct(g.end.x), pct(g.end.y)] }
                 : { colors: ["#15329d", "#a01476"], coords: [0, 0, 100, 100] },
     logo: { asset: null, shape: s.logo ? LOGO_SHAPE[s.logo.backgroundShape] ?? "rounded-square" : "rounded-square",
-      backgroundHex: null, size: s.logo ? String(pct(s.logo.sizeFraction)) : "16",
-      padding: s.logo ? String(pct(s.logo.paddingFraction)) : "2", radius: "18", opacity: "100" },
+      backgroundHex: s.logo ? hexOf(s.logo.background) : null, size: s.logo ? String(pct(s.logo.sizeFraction)) : "16",
+      padding: s.logo ? String(pct(s.logo.paddingFraction)) : "2", radius: s.logo ? String(pct(s.logo.cornerRadiusFraction)) : "18", opacity: s.logo ? String(Math.round((s.logo.background?.[3] ?? 255) / 255 * 100)) : "100" },
   };
+}
+
+function recipeHash(entry) {
+  const hash = styleHash(recipeState(entry));
+  if (!entry.logoSource) return hash;
+  const data = JSON.parse(atob(hash.slice(7).replaceAll("-", "+").replaceAll("_", "/")));
+  data.galleryLogo = entry.logoSource.split("/").pop().replace(/\.svg$/, "");
+  return "#style=" + btoa(JSON.stringify(data)).replaceAll("+", "-").replaceAll("/", "_");
 }
 
 export function kotlinRecipe(entry) { return makeAndroidCode(manifestToConfig(entry)); }
@@ -96,7 +106,7 @@ export function anatomyBoxes(entry) {
 
 // ---- Presentation metadata (categories, copy) keyed by recipe id. ----
 const SECTIONS = [
-  { cat: "themes", label: "Themes", hue: "#0e7490", desc: "Seven built-in themes sharing one styling API.",
+  { cat: "themes", label: "Themes", hue: "#0e7490", desc: "Seven theme-based examples sharing one styling API.",
     ids: ["theme-aurora","theme-neon","theme-coffee","theme-fintech","theme-wedding","theme-minimal","theme-cyber"] },
   { cat: "styling", label: "Styling", hue: "#6d28d9", desc: "Safe gradients and independent finder layers.",
     ids: ["linear-gradient","branded-finders"] },
@@ -109,7 +119,7 @@ const SECTIONS = [
 ];
 const DESCRIPTIONS = {
   "theme-aurora":"Cool teal circles on a mint field. A calm, fully styled theme with circular finder eyes.",
-  "theme-neon":"Electric violet diamonds at version 10. A denser 57 × 57 matrix that still scans cleanly.",
+  "theme-neon":"Electric violet diamonds at version 10 with square finders and preserved function patterns.",
   "theme-coffee":"Warm espresso rounded modules on cream. Soft corners, cozy contrast.",
   "theme-fintech":"Trustworthy navy rounded squares with preserved square finders for maximum reliability.",
   "theme-wedding":"Rose circles on blush. An elegant, fully styled look for invitations and keepsakes.",
@@ -118,7 +128,7 @@ const DESCRIPTIONS = {
   "linear-gradient":"A validated diagonal gradient from sky to violet. Every interpolated colour stays darker than the background at ≥ 4.5:1.",
   "branded-finders":"Rounded outer frames in sky blue with circular violet centres — independent finder layers over rounded data modules.",
   "logo-monogram":"Fintech with a circular logo reserve. Placement is aligned to whole modules and checked against the Reed–Solomon budget.",
-  "logo-lighthouse":"Aurora circles carrying a full-colour lighthouse illustration in a circular, padded logo background.",
+  "logo-lighthouse":"Aurora circles with square finders, preserved function patterns and a padded lighthouse logo.",
   "logo-backed":"A compact rounded-square logo backing. The engine reserves whole modules and keeps a correctable-codeword safety margin.",
   "story-square":"High-density version 20 (97 × 97) with square modules, exported at 1260 px on an integer module grid.",
   "story-circle":"The same payload with circular modules and branded finders — sky frames, violet centres — at 1260 px.",
@@ -193,15 +203,14 @@ export function initGallery(document) {
     if (mats) picture.style.background = `color-mix(in srgb, ${bg} 70%, var(--panel))`;
     const img = document.createElement("img");
     img.decoding = "async";
-    if (entry.encoding.matrixSize >= 57) rasterOnView(picture, entry, img);
-    img.src = file; img.alt = (TITLES[id] ?? entry.caption) + " QR code"; img.width = 240; img.height = 240; img.loading = "lazy";
+    img.src = entry.encoding.matrixSize >= 57 ? `thumbnails/${entry.filename.replace(/\.svg$/, ".png")}` : file; img.alt = (TITLES[id] ?? entry.caption) + " QR code"; img.width = 240; img.height = 240; img.loading = "lazy";
     const open = document.createElement("button"); open.className = "open"; open.type = "button";
     open.setAttribute("aria-label", "Preview " + (TITLES[id] ?? entry.caption));
     open.addEventListener("click", () => openSpec(id));
     picture.append(img, open);
     const split = document.createElement("div"); split.className = "split";
     const b = document.createElement("b"); b.textContent = TITLES[id] ?? entry.caption;
-    const customize = document.createElement("a"); customize.href = "playground.html" + styleHash(recipeState(entry)); customize.textContent = "Customize →";
+    const customize = document.createElement("a"); customize.href = "playground.html" + recipeHash(entry); customize.textContent = "Customize →";
     split.append(b, customize);
     const meta = document.createElement("p"); meta.className = "meta";
     meta.textContent = `Version ${entry.encoding.actualVersion} · ${entry.encoding.matrixSize} × ${entry.encoding.matrixSize} · ECC ${entry.encoding.actualErrorCorrection}`;
@@ -216,31 +225,6 @@ export function initGallery(document) {
     return tile;
   }
 
-  function rasterizeTile(entry, img) {
-    const image = new Image();
-    image.onload = () => {
-      try {
-        const size = 480;
-        const canvas = document.createElement("canvas");
-        canvas.width = size; canvas.height = size;
-        canvas.getContext("2d").drawImage(image, 0, 0, size, size);
-        img.src = canvas.toDataURL("image/png");
-      } catch { /* keep the SVG if canvas is unavailable */ }
-    };
-    image.src = `gallery/${entry.filename}`;
-  }
-  function rasterOnView(el, entry, img) {
-    if (!("IntersectionObserver" in window)) { idle(() => rasterizeTile(entry, img)); return; }
-    const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) {
-        io.disconnect();
-        idle(() => rasterizeTile(entry, img));
-      }
-    }, { rootMargin: "200px" });
-    io.observe(el);
-  }
-  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 250));
-
   function buildChips() {
     const chips = get("chips"); chips.replaceChildren();
     const cats = [{ id: "all", label: "All" }, ...SECTIONS.map(s => ({ id: s.cat, label: s.label }))];
@@ -249,7 +233,7 @@ export function initGallery(document) {
       const btn = document.createElement("button"); btn.type = "button";
       btn.setAttribute("aria-pressed", String(c.id === activeCat));
       btn.innerHTML = `${c.label} <span class="n">${n}</span>`;
-      btn.addEventListener("click", () => { activeCat = c.id; buildChips(); buildTiles(); });
+      btn.addEventListener("click", () => { activeCat = c.id; buildChips(); buildTiles(); specCache.clear(); if (specSheet) renderSpecimen(); });
       chips.append(btn);
     }
   }
@@ -286,7 +270,8 @@ export function initGallery(document) {
     const theme = themeIds[specIndex];
     let e = specCache.get(theme);
     if (!e) {
-      const config = createConfig({ content: PROJECT_URL, themeId: theme, errorCorrection: "H" });
+      const entry = cases.get("theme-" + theme);
+      const config = entry ? manifestToConfig(entry) : createConfig({ content: PROJECT_URL, themeId: theme, errorCorrection: "H" });
       const svg = web.renderStyledQrSvg(config.content, adapter.style(config)).svg;
       const m = createChecks(config, adapter, web.analyzeStyledQrScanability)(config.output, false).measurements;
       e = { svg, meta: m ? `v${m.version} · ${m.matrixModules}×${m.matrixModules}` : "" };
@@ -417,7 +402,7 @@ export function initGallery(document) {
     specGrid(entry); specColors(entry); drawAnatomy(entry);
     get("anatomy-toggle").setAttribute("aria-pressed", "false");
     get("spec-code").textContent = kotlinRecipe(entry);
-    get("spec-customize").href = "playground.html" + styleHash(recipeState(entry));
+    get("spec-customize").href = "playground.html" + recipeHash(entry);
     get("spec-pos").textContent = (order.indexOf(id) + 1) + " / " + order.length;
     import("./highlight.mjs").then(({ highlightExample }) => highlightExample(get("spec-code"), "android")).catch(() => {});
     dialog.showModal();
@@ -446,7 +431,7 @@ export function initGallery(document) {
   dialog?.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
   fetch("gallery/manifest.json").then(r => { if (!r.ok) throw new Error("manifest"); return r.json(); })
-    .then(data => { for (const c of data.cases) cases.set(c.id, c); buildChips(); buildTiles(); })
+    .then(data => { for (const c of data.cases) cases.set(c.id, c); buildChips(); buildTiles(); specCache.clear(); if (specSheet) renderSpecimen(); })
     .catch(() => { get("count").textContent = "Examples load from gallery/manifest.json"; observeReveals(); });
   observeReveals();
 }

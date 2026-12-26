@@ -55,7 +55,7 @@ console.log("Playground history, grouping and branching: PASS");
 const savedStyle = {
   version: 1,
   style: {
-    values: {"theme": "fintech", "finder-outer-color": "#0b3a82", "finder-center-color": "#532ba8"},
+    values: {"min-version": "1", "max-version": "40", "theme": "fintech", "finder-outer-color": "#0b3a82", "finder-center-color": "#532ba8"},
     checked: {"finder-outer-custom": false, "finder-center-custom": false, "linear-mode": false, "solid-mode": true},
     selected: {"shape": "", "patterns": "", "zone": "", "finder-outer": "", "finder-center": "", "ecc": "H", "surface": "lavender", "output": ""},
     modules: {"scale": null, "radius": null, "custom": 4},
@@ -70,6 +70,14 @@ const privateState = withSettings({
 }, savedStyle);
 const json = JSON.stringify(portable(privateState));
 assert.deepEqual(parseSettings(json), savedStyle);
+const legacy = JSON.parse(json);
+delete legacy.style.values["min-version"];
+delete legacy.style.values["max-version"];
+assert.deepEqual(parseSettings(JSON.stringify(legacy)), savedStyle);
+const invalidBounds = JSON.parse(json);
+invalidBounds.style.values["min-version"] = "30";
+invalidBounds.style.values["max-version"] = "20";
+assert.throws(() => parseSettings(JSON.stringify(invalidBounds)));
 assert.deepEqual(readHash(styleHash(privateState)), savedStyle);
 assert.equal(withSettings(privateState, savedStyle).logo.asset, privateState.logo.asset);
 assert.equal(withSettings(privateState, savedStyle).values.content, "private QR");
@@ -658,6 +666,8 @@ const elements = {
   "zone-custom": element(),
   "zone-error": element(),
   "zone-warning": element(),
+  "min-version": element({ value: "1" }),
+  "max-version": element({ value: "40" }),
   ecc: element({ value: "H" }),
   "code-platform": element({ value: "web" }),
   "reset-colors": element(),
@@ -730,6 +740,7 @@ for (const key of "file drop size padding shapes demo choose remove reset thumb 
 const testDocument = {
   defaultView: { matchMedia: () => ({ matches: true }) },
   createElement: () => element(),
+  getElementById(id) { return elements[id]; },
   querySelector(selector) {
     assert.ok(selector.startsWith("#"), `Unexpected selector: ${selector}`);
     const found = elements[selector.slice(1)];

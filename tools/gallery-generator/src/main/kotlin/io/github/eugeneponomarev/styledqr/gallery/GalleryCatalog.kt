@@ -62,8 +62,21 @@ internal object GalleryCatalog {
         themeCase("theme-aurora", "Aurora theme", QrThemes.Aurora),
         themeCase("theme-fintech", "Fintech theme", QrThemes.Fintech),
         themeCase("theme-minimal", "Minimal theme", QrThemes.Minimal),
-        // Keep the diamond finders readable at the 176 px and 240 px preview sizes.
-        themeCase("theme-neon", "Neon theme", QrThemes.Neon).copy(minVersion = 10),
+        GalleryRecipe(
+            id = "theme-neon",
+            caption = "Neon with square finders",
+            styleFactory = {
+                QrThemes.Neon.createStyle().copy(
+                    moduleScale = 0.94,
+                    functionPatternStyle = QrFunctionPatternStyle.PreserveAll,
+                    finderPatternAppearance = QrFinderPatternAppearance(
+                        outerShape = QrFinderPatternLayerShape.Square,
+                        centerShape = QrFinderPatternLayerShape.Square,
+                    ),
+                )
+            },
+            minVersion = 10,
+        ),
         themeCase("theme-wedding", "Wedding theme", QrThemes.Wedding),
         themeCase("theme-coffee", "Coffee theme", QrThemes.Coffee),
         themeCase("theme-cyber", "Cyber theme", QrThemes.Cyber),
@@ -155,10 +168,20 @@ internal object GalleryCatalog {
             logoOptions = showcaseLogoOptions(),
             logoSource = "logo-monogram-mark.svg",
         ),
+
         GalleryRecipe(
             id = "logo-lighthouse",
             caption = "Aurora with a lighthouse illustration",
-            theme = QrThemes.Aurora,
+            styleFactory = {
+                QrThemes.Aurora.createStyle(logo = showcaseLogoOptions()).copy(
+                    moduleScale = 0.94,
+                    functionPatternStyle = QrFunctionPatternStyle.PreserveAll,
+                    finderPatternAppearance = QrFinderPatternAppearance(
+                        outerShape = QrFinderPatternLayerShape.Square,
+                        centerShape = QrFinderPatternLayerShape.Square,
+                    ),
+                )
+            },
             logoOptions = showcaseLogoOptions(),
             logoSource = "logo-lighthouse-mark.svg",
         ),

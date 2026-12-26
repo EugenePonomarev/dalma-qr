@@ -7,6 +7,8 @@ export function styleFields(config) {
   return {
     themeId: config.themeId,
     errorCorrection: config.errorCorrection,
+    ...(config.minVersion !== 1 ? { minVersion: config.minVersion } : {}),
+    ...(config.maxVersion !== 40 ? { maxVersion: config.maxVersion } : {}),
     ...(shape === null ? {} : { moduleShape: shape }),
     ...(functionPatternStyle === null ? {} : { functionPatternStyle }),
     ...(moduleScale === null ? {} : { moduleScale }),

@@ -119,10 +119,14 @@ function createGradient(gradient) {
 /** @returns {PlaygroundConfig} */
 export function createConfig(input) {
   const { content, themeId, errorCorrection, colors = null, sizePx = null } = input;
+  const { minVersion = 1, maxVersion = 40 } = input;
+  if (!Number.isInteger(minVersion) || !Number.isInteger(maxVersion) || minVersion < 1 || maxVersion > 40 || minVersion > maxVersion) throw new RangeError("QR version bounds must be integers from 1 to 40 in ascending order.");
   const gradient = createGradient(input.gradient);
   if (typeof content !== "string") throw new TypeError("Expected text content.");
   return Object.freeze({
     content,
+    minVersion, maxVersion,
+    ...(input.galleryRaster ? { galleryRaster: input.galleryRaster } : {}),
     themeId: choice("theme", themeId, themes),
     errorCorrection: choice("error correction", errorCorrection, corrections),
     modules: createModules(input),

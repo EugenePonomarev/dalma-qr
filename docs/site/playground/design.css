@@ -127,4 +127,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: var(--body)
   .site-bar .brand { font-size: 20px; gap: 6px; }
   .site-bar .github { padding: 11px 8px; }
 }
-[data-appearance=dark] .site-bar .brand img { background: white; border-radius: 6px; }
+/* Brand assets already contain their intended transparent edges. */
+.brand { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+.brand img { width: 34px; height: 34px; object-fit: contain; flex: none; background: transparent; }
+.brand .brand-dark { display: none; }
+[data-appearance=dark] .brand .brand-light { display: none; }
+[data-appearance=dark] .brand .brand-dark { display: block; }

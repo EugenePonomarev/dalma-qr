@@ -87,6 +87,27 @@ internal val docsWebModules = listOf(
 )
 
 private val copiedAssets = listOf(
+    "thumbnails/logo-lighthouse-mark.png",
+    "thumbnails/logo-monogram-mark.png",
+    "thumbnails/logo-mark.png",
+    "thumbnails/theme-neon.png",
+    "thumbnails/story-square.png",
+    "thumbnails/story-circle.png",
+    "thumbnails/story-circle-logo.png",
+    "thumbnails/story-gradient-logo.png",
+
+    "brand/apple-touch-icon.png",
+    "brand/favicon-16x16.png",
+    "brand/favicon-32x32.png",
+    "brand/favicon-48x48.png",
+    "brand/favicon.ico",
+    "brand/icon-192.png",
+    "brand/icon-512.png",
+    "brand/logo-dark.png",
+    "brand/logo-light.png",
+    "brand/mark-dark.png",
+    "brand/mark-light.png",
+
     "playground/logo.png",
     "playground/studio.css",
     "playground/design.css",
@@ -189,6 +210,9 @@ private fun sitePage(
           <meta name="viewport" content="width=device-width, initial-scale=1">
           <meta name="color-scheme" content="light dark">
           <title>${escapeHtml(title)} · Dalma QR</title>
+          <link rel="icon" href="brand/favicon.ico" sizes="any">
+          <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32x32.png">
+          <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
           <script src="playground/appearance.js"></script>
           <link rel="stylesheet" href="playground/design.css">
         $extraHead
@@ -196,7 +220,7 @@ private fun sitePage(
         <body>
           <header class="site-bar">
             <a class="brand" href="index.html">
-              <img src="playground/logo.png" alt="" width="34" height="34">
+              <img class="brand-light" src="brand/mark-light.png" alt="" width="34" height="34"><img class="brand-dark" src="brand/mark-dark.png" alt="" width="34" height="34">
               Dalma QR
             </a>
             <nav aria-label="Primary">
@@ -233,7 +257,7 @@ private fun galleryCards(): String =
 
 private fun defaultFooter(): String = """
     <footer class="site-bottom">
-              <a class="brand" href="index.html"><img src="playground/logo.png" width="32" height="33" alt="">Dalma QR</a>
+              <a class="brand" href="index.html"><img class="brand-light" src="brand/logo-light.png" alt="" width="34" height="34"><img class="brand-dark" src="brand/logo-dark.png" alt="" width="34" height="34">Dalma QR</a>
               <a href="gallery.html">Gallery</a>
               <a href="playground.html">QR Builder</a>
               <a href="getting-started.html">Documentation</a>
@@ -245,7 +269,7 @@ private fun defaultFooter(): String = """
 private fun homeFooter(version: String): String = """
     <footer class="site-bottom links">
       <div>
-        <a class="brand" href="index.html"><img src="playground/logo.png" width="32" height="33" alt="">Dalma QR</a>
+        <a class="brand" href="index.html"><img class="brand-light" src="brand/logo-light.png" alt="" width="34" height="34"><img class="brand-dark" src="brand/logo-dark.png" alt="" width="34" height="34">Dalma QR</a>
         <span>Every spot in its place.</span>
         <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases">Version ${escapeHtml(version)}</a>
       </div>

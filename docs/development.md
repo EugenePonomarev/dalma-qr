@@ -77,7 +77,7 @@ Pushing the tag starts `.github/workflows/release.yml`:
 - `native-ios` builds the XCFramework, checks the Swift API, runs Swift XCTest, creates
   the GitHub Release, and validates the published CocoaPods artifact.
 - After `native-ios` succeeds, `npm-web` tests and packages the Web adapter
-  and publishes `styled-qr-kmp-web` to npm.
+  and publishes `dalma-qr` to npm.
 - After `native-ios` succeeds, `maven-central` uploads signed Kotlin Multiplatform
   and Android publications to the Central Portal. Review the deployment and
   select **Publish** after validation.
@@ -124,7 +124,7 @@ rebuilds the tagged sources, so fixes to library code require a new tag.
 1. Check the GitHub Release for the XCFramework ZIP and its SHA-256 file.
    Verify the checksum and confirm the published podspec passed lint.
 2. Confirm `npm-web` succeeded and run
-   `npm view styled-qr-kmp-web@<version> version` with the release version.
+   `npm view dalma-qr@<version> version` with the release version.
 3. Request the new tag on JitPack and check its build log.
 4. After publishing in Central Portal, check the actual repository before
    updating the README. For example, replace both version placeholders in

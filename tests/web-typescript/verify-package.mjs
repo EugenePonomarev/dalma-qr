@@ -83,7 +83,11 @@ try {
     readFileSync(join(assembled, "package.json"), "utf8"),
   );
 
-  const expectedName = "styled-qr-kmp-web-" + expected.version + ".tgz";
+  if (expected.name !== "dalma-qr") {
+    throw new Error("Unexpected npm package name: " + expected.name);
+  }
+
+  const expectedName = "dalma-qr-" + expected.version + ".tgz";
 
   const candidates = process.argv[2]
     ? [resolve(root, process.argv[2])]
@@ -148,7 +152,7 @@ try {
 
   const installed = join(
     workspace,
-    "node_modules/styled-qr-kmp-web",
+    "node_modules/dalma-qr",
   );
 
   const actual = JSON.parse(

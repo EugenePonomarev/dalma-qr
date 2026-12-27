@@ -279,8 +279,8 @@ import {
   StyledQrGradientOptions,
   StyledQrExportOptions,
   renderStyledQrPng,
-} from "styled-qr-kmp-web";
-import type { StyledQrPngResult } from "styled-qr-kmp-web";
+} from "dalma-qr";
+import type { StyledQrPngResult } from "dalma-qr";
 
 function renderParityQr(
   logoDataUri: string,

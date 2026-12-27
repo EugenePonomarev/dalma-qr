@@ -30,7 +30,7 @@ export function makeWebCode(config, { typed = false } = {}) {
     ...(png
       ? ['  StyledQrExportOptions,', '  renderStyledQrPng,']
       : ['  renderStyledQrSvg,']),
-    '} from "styled-qr-kmp-web";',
+    '} from "dalma-qr";',
     '',
     `const content${typed ? ": string" : ""} = ${webString(config.content)};`,
     `const options${typed ? ": StyledQrOptions" : ""} = new StyledQrOptions();`,

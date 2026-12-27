@@ -331,7 +331,7 @@ private fun homeContent(version: String): String = """
     style = QrThemes.Fintech.createStyle(),
 )</code><code id="ios" hidden>let renderer = StyledQrImageRenderer()
 renderer.content = "${GalleryPayloads.projectUrl}"
-imageView.image = renderer.render(sizePoints: 240, scale: 0)</code><code id="web" hidden>import { StyledQrOptions, renderStyledQrSvg } from "styled-qr-kmp-web"
+imageView.image = renderer.render(sizePoints: 240, scale: 0)</code><code id="web" hidden>import { StyledQrOptions, renderStyledQrSvg } from "dalma-qr"
 
 const options = new StyledQrOptions()
 options.themeId = "fintech"
@@ -345,7 +345,7 @@ const result = renderStyledQrSvg("${GalleryPayloads.projectUrl}", options)</code
 StyledQrCodeView(content: "${GalleryPayloads.projectUrl}")</code><code id="android" hidden>val qr = QrCodeGenerator.encodeText(
     "${GalleryPayloads.projectUrl}", QrErrorCorrectionLevel.H,
 )
-val svg = SvgQrRenderer.render(qr, QrThemes.Fintech.createStyle())</code><code id="typescript" hidden>import { StyledQrOptions, renderStyledQrSvg } from "styled-qr-kmp-web"
+val svg = SvgQrRenderer.render(qr, QrThemes.Fintech.createStyle())</code><code id="typescript" hidden>import { StyledQrOptions, renderStyledQrSvg } from "dalma-qr"
 
 const options: StyledQrOptions = new StyledQrOptions()
 options.themeId = "fintech"
@@ -733,13 +733,13 @@ let image = renderer.render(
         <p class="eyebrow">03 / WEB</p>
         <h2 id="web">Generate SVG in the browser.<a class="heading-anchor" href="#web" aria-label="Link to this section">#</a></h2>
         <p>Install the published ES module:</p>
-        <pre data-language="bash"><code>npm install styled-qr-kmp-web@${escapeHtml(version)}</code></pre>
+        <pre data-language="bash"><code>npm install dalma-qr@${escapeHtml(version)}</code></pre>
 
         <p>Create options and render a themed QR:</p>
         <pre data-language="js"><code>import {
   StyledQrOptions,
   renderStyledQrSvg,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const options = new StyledQrOptions();
 options.themeId = "fintech";
@@ -775,7 +775,7 @@ if (result.svg != null) {
   StyledQrOptions,
   StyledQrExportOptions,
   renderStyledQrPng,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const style = new StyledQrOptions();
 style.themeId = "fintech";
@@ -922,7 +922,7 @@ import io.github.eugeneponomarev.dalmaqr.render.analyzeScanability
 val code = QrCodeGenerator.encodeText("${GalleryPayloads.projectUrl}")
 val report = code.analyzeScanability(QrStyle(), QrRasterRenderOptions(sizePx = 300), logoIsRendered = false)
 report.warnings.forEach { println(it.message) }</code></pre>
-        <pre data-language="js"><code>import { analyzeStyledQrScanability, StyledQrScanabilityOptions, StyledQrExportOptions } from "styled-qr-kmp-web";
+        <pre data-language="js"><code>import { analyzeStyledQrScanability, StyledQrScanabilityOptions, StyledQrExportOptions } from "dalma-qr";
 
 const options = new StyledQrScanabilityOptions();
 options.output = new StyledQrExportOptions(300, "fit");

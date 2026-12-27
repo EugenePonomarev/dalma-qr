@@ -50,7 +50,7 @@ npmPublish {
 
     packages {
         named("js") {
-            packageName.set("styled-qr-kmp-web")
+            packageName.set("dalma-qr")
             version.set(npmPackageVersion)
             main.set("dalma-qr-dalma-qr-web.mjs")
             types.set("dalma-qr-dalma-qr-web.d.mts")
@@ -63,15 +63,24 @@ npmPublish {
                 version.set(npmPackageVersion)
 
                 description =
-                    "JavaScript API for the dependency-free Styled QR KMP generator."
+                    "Create distinctive, scannable QR codes with custom shapes, gradients, logos, SVG and PNG export. Zero dependencies."
                 license = "MIT"
                 homepage = "https://github.com/EugenePonomarev/styled-qr-kmp"
                 keywords = listOf(
-                    "kotlin",
-                    "kotlin-js",
-                    "kotlin-multiplatform",
+                    "qr",
+                    "qrcode",
                     "qr-code",
+                    "qr-code-generator",
+                    "styled-qr-code",
+                    "custom-qr-code",
                     "svg",
+                    "png",
+                    "gradient",
+                    "logo",
+                    "typescript",
+                    "javascript",
+                    "kotlin-multiplatform",
+                    "dalma-qr",
                 )
                 repository {
                     type = "git"

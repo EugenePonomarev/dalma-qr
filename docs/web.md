@@ -4,10 +4,10 @@
 
 ## Web / npm
 
-Install the published ES module:
+For 0.6.0, replace `styled-qr-kmp-web` with `dalma-qr` in dependencies and imports. The JavaScript and TypeScript export names stay the same. After publication, install the ES module:
 
 ```bash
-npm install styled-qr-kmp-web
+npm install dalma-qr
 ```
 
 Use the options-based API in a browser application:
@@ -20,7 +20,7 @@ Use the options-based API in a browser application:
 import {
   StyledQrOptions,
   renderStyledQrSvg,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const options = new StyledQrOptions();
 options.themeId = "fintech";
@@ -68,7 +68,7 @@ import {
   StyledQrExportOptions,
   renderStyledQrSvg,
   renderStyledQrSvgForExport,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const options = new StyledQrOptions();
 options.themeId = "fintech";
@@ -102,7 +102,7 @@ import {
   encodeStyledQrText,
   encodeStyledQrBytes,
   decodeStyledQrMatrix,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const encoding = new StyledQrEncodingOptions();
 encoding.errorCorrection = "H";

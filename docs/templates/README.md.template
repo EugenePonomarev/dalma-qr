@@ -10,7 +10,7 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/EugenePonomarev/styled-qr-kmp"></a>
   <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases"><img alt="Release tag" src="https://img.shields.io/github/v/tag/EugenePonomarev/styled-qr-kmp?label=release"></a>
   <a href="https://jitpack.io/#EugenePonomarev/styled-qr-kmp"><img alt="JitPack" src="https://jitpack.io/v/EugenePonomarev/styled-qr-kmp.svg"></a>
-  <a href="https://www.npmjs.com/package/styled-qr-kmp-web"><img alt="npm" src="https://img.shields.io/npm/v/styled-qr-kmp-web"></a>
+  <a href="https://www.npmjs.com/package/dalma-qr"><img alt="npm" src="https://img.shields.io/npm/v/dalma-qr"></a>
   <a href="https://github.com/EugenePonomarev/styled-qr-kmp/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/EugenePonomarev/styled-qr-kmp/actions/workflows/verify.yml/badge.svg"></a>
 </p>
 
@@ -97,7 +97,7 @@ dependencies {
 ```
 
 **iOS:** every GitHub Release ships `StyledQrKmp.xcframework.zip`; a standalone podspec is
-available at the release tag. **Web:** `npm install styled-qr-kmp-web@{{VERSION_NAME}}`.
+available at the release tag. **Web:** `npm install dalma-qr@{{VERSION_NAME}}`.
 Details and feature list: [docs/installation.md](docs/installation.md).
 
 ## Platforms

@@ -176,18 +176,46 @@ jobs:
       - name: Make Gradle Wrapper executable
         run: chmod +x gradlew
 
-      - name: Run iOS renderer tests
+      - name: Capture iOS build environment
+        continue-on-error: true
+        shell: bash
+        timeout-minutes: 5
         run: |
+          set -euo pipefail
+          mkdir -p build/ios-ci-diagnostics
+          {
+            echo "Commit: $(git rev-parse HEAD)"
+            echo "Runner: ${RUNNER_OS} / ${RUNNER_ARCH}"
+            date -u
+            uname -a
+            sw_vers
+            xcode-select -p
+            xcodebuild -version
+            xcrun --sdk iphonesimulator --show-sdk-version
+            java -version
+            sysctl hw.ncpu hw.memsize
+            vm_stat
+            df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+          } 2>&1 | tee build/ios-ci-diagnostics/environment.log
+
+      - name: Run iOS renderer tests
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios-ci-diagnostics
           if [ "$(uname -m)" = "arm64" ]; then
             IOS_TEST_TASK="iosSimulatorArm64Test"
           else
             IOS_TEST_TASK="iosX64Test"
           fi
+          echo "Running :qrcode-core:${IOS_TEST_TASK}"
           ./gradlew \
             --no-daemon \
             --no-configuration-cache \
             ":qrcode-core:${IOS_TEST_TASK}" \
-            --stacktrace
+            --info --stacktrace --console=plain \
+            2>&1 | tee build/ios-ci-diagnostics/renderer-tests.log
 
       - name: Print iOS test failures
         if: failure()
@@ -207,10 +235,16 @@ jobs:
           PY
 
       - name: Build iOS XCFramework
-        run: >-
-          ./gradlew --no-daemon --no-configuration-cache
-          :qrcode-core:assembleStyledQrKmpReleaseXCFramework
-          --stacktrace
+        shell: bash
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          mkdir -p build/ios-ci-diagnostics
+          ./gradlew \
+            --no-daemon --no-configuration-cache \
+            :qrcode-core:assembleStyledQrKmpReleaseXCFramework \
+            --info --stacktrace --console=plain \
+            2>&1 | tee build/ios-ci-diagnostics/xcframework.log
 
       - name: Verify the public Swift API
         run: bash scripts/verify-ios-swift-api.sh
@@ -302,6 +336,28 @@ jobs:
             -F "$simulator_slice" \
             -framework StyledQrKmp \
             -typecheck build/playground-swift/GeneratedPlayground.swift
+
+      - name: Capture final iOS resource state
+        if: always()
+        continue-on-error: true
+        shell: bash
+        timeout-minutes: 2
+        run: |
+          mkdir -p build/ios-ci-diagnostics
+          {
+            date -u
+            vm_stat
+            df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE"
+          } 2>&1 | tee build/ios-ci-diagnostics/final-resources.log
+
+      - name: Upload iOS build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ios-build-diagnostics
+          path: build/ios-ci-diagnostics/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Upload iOS test reports
         if: always()

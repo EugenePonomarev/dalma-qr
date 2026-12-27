@@ -256,7 +256,7 @@ internal fun docsUxViolations(page: String, html: String): List<String> = buildL
 }
 
 internal fun gettingStartedContentViolations(html: String): List<String> = buildList {
-    val artifacts = Regex("""com\.github\.EugenePonomarev\.styled-qr-kmp:qrcode-(core|android-view|compose):""")
+    val artifacts = Regex("""com\.github\.EugenePonomarev\.styled-qr-kmp:dalma-qr-(core|android-view|compose):""")
         .findAll(html).map { it.groupValues[1] }.toSet()
     if (artifacts != setOf("core", "android-view", "compose")) {
         add("getting-started.html: missing Android module choice")
@@ -266,7 +266,7 @@ internal fun gettingStartedContentViolations(html: String): List<String> = build
     }
     val tag = Regex("""releases/tag/([^"]+)""").find(html)?.groupValues?.get(1)
     if (tag != null) {
-        val versions = Regex(""":qrcode-(?:core|android-view|compose):([^"]+)""").findAll(html).map { it.groupValues[1] } +
+        val versions = Regex(""":dalma-qr-(?:core|android-view|compose):([^"]+)""").findAll(html).map { it.groupValues[1] } +
             Regex("""/styled-qr-kmp/([^/]+)/StyledQrKmp\.podspec""").findAll(html).map { it.groupValues[1] }
         if (versions.any { it != tag }) add("getting-started.html: version drift")
     }

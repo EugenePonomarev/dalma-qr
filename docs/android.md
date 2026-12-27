@@ -8,7 +8,7 @@ Add the Android View module, then create `StyledQrView` exactly as any other And
 
 ```kotlin
 dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-android-view:<version>")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:<version>")
 }
 
 val qrView = StyledQrView(context).apply {
@@ -64,7 +64,7 @@ optional and default to the full diagonal from `(0, 0)` to `(1, 1)`.
 The same safety validation as the shared `QrStyle` API applies during inflation.
 
 This example shows a subset of the supported XML attributes.
-See `qrcode-android-view/src/main/res/values/attrs.xml` for the complete list.
+See `dalma-qr-android-view/src/main/res/values/attrs.xml` for the complete list.
 
 `app:qrFunctionPatternStyle` is optional. When omitted, it defaults to `matchDataModules`,
 matching the shared `QrStyle` default. Explicit `preserveAll` and
@@ -77,13 +77,13 @@ are not reported through renderer properties such as `StyledQrView.lastRenderErr
 
 ## Jetpack Compose
 
-`qrcode-compose` is optional: it is the only module that brings an AndroidX Compose UI dependency.
+`dalma-qr-compose` is optional: it is the only module that brings an AndroidX Compose UI dependency.
 It delegates to `StyledQrView`, so styling and logo-safety rules stay identical to XML and
 imperative code.
 
 ```kotlin
 dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-compose:<version>")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:<version>")
 }
 
 StyledQrCode(

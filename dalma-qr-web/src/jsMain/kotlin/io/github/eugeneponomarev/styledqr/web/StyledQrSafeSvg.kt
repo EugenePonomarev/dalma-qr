@@ -129,7 +129,7 @@ internal fun renderPreparedStyledQrSvg(
         webSvgStep(QrRenderErrorCode.InvalidRenderParameters) {
             // The common renderer uses qrImageTotalModules and
             // calculateQrRasterGeometry before considering any logo.
-            // These helpers are internal to qrcode-core; use its public
+            // These helpers are internal to dalma-qr-core; use its public
             // rendering path instead of duplicating their calculations.
             SvgQrRenderer.renderWithRasterOptions(
                 qrCode = code,

@@ -94,7 +94,7 @@ choose(get(".palette"), button => {
 
 async function demos() {
   const [web, { createConfig }, { createOptionsAdapter }, { dalmaLogo }, { createChecks }] = await Promise.all([
-    import("../web/styled-qr-kmp-qrcode-web.mjs"), import("./config.mjs"), import("./options.mjs"),
+    import("../web/dalma-qr-dalma-qr-web.mjs"), import("./config.mjs"), import("./options.mjs"),
     import("./logo-controls.mjs"), import("./scanability.mjs"),
   ]);
   const adapter = createOptionsAdapter(web);

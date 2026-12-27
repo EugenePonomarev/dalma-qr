@@ -27,10 +27,10 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "styled-qr-kmp"
-include(":qrcode-core")
-include(":qrcode-android-view")
-include(":qrcode-compose")
-include(":qrcode-web")
+rootProject.name = "dalma-qr"
+include(":dalma-qr-core")
+include(":dalma-qr-android-view")
+include(":dalma-qr-compose")
+include(":dalma-qr-web")
 include(":gallery-generator")
 project(":gallery-generator").projectDir = file("tools/gallery-generator")

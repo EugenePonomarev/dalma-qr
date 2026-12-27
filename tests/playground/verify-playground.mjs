@@ -20,7 +20,7 @@ import {
   StyledQrScanabilityOptions,
   analyzeStyledQrScanability,
   renderStyledQrSvg,
-} from "../../build/docs-site/web/styled-qr-kmp-qrcode-web.mjs";
+} from "../../build/docs-site/web/dalma-qr-dalma-qr-web.mjs";
 
 // One gesture is one undo step, including a drag back to its initial value.
 {
@@ -566,14 +566,14 @@ const html = await readFile(
 const expectedModules = [
   "kotlin_org_jetbrains_kotlin_kotlin_dom_api_compat.mjs",
   "kotlin-kotlin-stdlib.mjs",
-  "styled-qr-kmp-qrcode-core.mjs",
-  "styled-qr-kmp-qrcode-web.mjs",
+  "dalma-qr-dalma-qr-core.mjs",
+  "dalma-qr-dalma-qr-web.mjs",
 ];
 
 for (const fileName of expectedModules) {
   const assembled = await readFile(
     new URL(
-      `../../qrcode-web/build/packages/js/${fileName}`,
+      `../../dalma-qr-web/build/packages/js/${fileName}`,
       import.meta.url,
     ),
   );
@@ -1330,7 +1330,7 @@ if (process.argv.includes("--emit-kotlin")) {
   );
 
   const composeFixtureDirectory = new URL(
-    "../../qrcode-compose/build/generated/playground-tests/",
+    "../../dalma-qr-compose/build/generated/playground-tests/",
     import.meta.url,
   );
 
@@ -1376,7 +1376,7 @@ if (process.argv.includes("--emit-kotlin")) {
   const xmlBase64 = Buffer.from(xml, "utf8").toString("base64");
 
   const viewFixtureDirectory = new URL(
-    "../../qrcode-android-view/build/generated/playground-tests/",
+    "../../dalma-qr-android-view/build/generated/playground-tests/",
     import.meta.url,
   );
 
@@ -1558,7 +1558,7 @@ console.log("Generated Swift fixture: PASS");
 {
   const fs = await import("node:fs");
   const demoSrc = fs.readFileSync(new URL("../../docs/site/playground/safety-demo.mjs", import.meta.url), "utf8");
-  for (const needle of ["../web/styled-qr-kmp-qrcode-web.mjs", "renderStyledQrSvg", "analyzeStyledQrScanability", "LOW_CONTRAST", "contrast-demo"]) {
+  for (const needle of ["../web/dalma-qr-dalma-qr-web.mjs", "renderStyledQrSvg", "analyzeStyledQrScanability", "LOW_CONTRAST", "contrast-demo"]) {
     assert.ok(demoSrc.includes(needle), "safety-demo.mjs missing " + needle);
   }
   const url = "https://eugeneponomarev.github.io/styled-qr-kmp/";

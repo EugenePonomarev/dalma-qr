@@ -1,42 +1,23 @@
 import org.gradle.api.JavaVersion
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.library")
     kotlin("android")
+    id("org.jetbrains.kotlin.plugin.compose")
     id("com.vanniktech.maven.publish")
 }
 
 android {
-    namespace = "io.github.eugeneponomarev.styledqr.android"
+    namespace = "io.github.eugeneponomarev.styledqr.compose"
     compileSdk = 36
-
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
-        unitTests.all {
-            // Robolectric resolves Android runtime jars inside the test JVM, outside Gradle.
-            val repoUrl = System.getenv("ROBOLECTRIC_REPO_URL")
-            if (!repoUrl.isNullOrBlank()) {
-                it.systemProperty("robolectric.dependency.repo.url", repoUrl)
-                it.testLogging.exceptionFormat = TestExceptionFormat.FULL
-            }
-            it.jvmArgs(
-                "--add-opens=java.base/java.lang=ALL-UNNAMED",
-                "--add-opens=java.base/java.util=ALL-UNNAMED",
-                "--add-opens=java.base/java.io=ALL-UNNAMED",
-                "--add-opens=java.base/java.net=ALL-UNNAMED",
-                "--add-opens=java.base/java.security=ALL-UNNAMED",
-                "--add-opens=java.base/java.text=ALL-UNNAMED",
-                "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED",
-                "--add-opens=java.desktop/java.awt.font=ALL-UNNAMED",
-                "--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
-            )
-        }
-    }
 
     defaultConfig {
         minSdk = 26
+    }
+
+    buildFeatures {
+        compose = true
     }
 
     compileOptions {
@@ -67,11 +48,11 @@ mavenPublishing {
         signAllPublications()
     }
 
-    coordinates(artifactId = "qrcode-android-view")
+    coordinates(artifactId = "dalma-qr-compose")
 
     pom {
-        name.set("Styled QR KMP Android View")
-        description.set("Styled QR code Android View for XML layouts and imperative code.")
+        name.set("Dalma QR Compose")
+        description.set("Jetpack Compose component for styled QR codes.")
         inceptionYear.set("2026")
         url.set("https://github.com/EugenePonomarev/styled-qr-kmp")
         licenses {
@@ -98,8 +79,8 @@ mavenPublishing {
 }
 
 dependencies {
-    api(project(":qrcode-core"))
-
-    testImplementation(kotlin("test-junit"))
-    testImplementation("org.robolectric:robolectric:4.16.1")
+    api(project(":dalma-qr-android-view"))
+    api(platform("androidx.compose:compose-bom:2025.09.01"))
+    api("androidx.compose.ui:ui")
+    api("androidx.compose.foundation:foundation-layout")
 }

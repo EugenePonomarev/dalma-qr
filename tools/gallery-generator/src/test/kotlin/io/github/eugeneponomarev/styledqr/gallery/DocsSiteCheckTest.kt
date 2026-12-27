@@ -102,7 +102,7 @@ class DocsSiteCheckTest {
             Files.createDirectories(entry.parent)
             Files.writeString(
                 entry,
-                """import { StyledQrOptions } from "../../../qrcode-web/build/packages/js/styled-qr-kmp-qrcode-web.mjs";""",
+                """import { StyledQrOptions } from "../../../dalma-qr-web/build/packages/js/dalma-qr-dalma-qr-web.mjs";""",
             )
             playgroundAssets.forEach { name ->
                 val target = temporaryDirectory.resolve(name)
@@ -222,9 +222,9 @@ class DocsSiteCheckTest {
 
     private val validGettingStarted = """
         <p class="version-note">Version <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases/tag/0.5.5">0.5.5</a>.</p>
-        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-core:0.5.5")</code></pre>
-        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-android-view:0.5.5")</code></pre>
-        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-compose:0.5.5")</code></pre>
+        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:0.5.5")</code></pre>
+        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:0.5.5")</code></pre>
+        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:0.5.5")</code></pre>
         <details><summary>Install with CocoaPods</summary>
         <pre data-language="ruby"><code>pod "StyledQrKmp", :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/0.5.5/StyledQrKmp.podspec"</code></pre>
         </details>
@@ -232,7 +232,7 @@ class DocsSiteCheckTest {
 
     @Test
     fun missingComposeModuleIsReported() {
-        val html = validGettingStarted.replace("qrcode-compose", "qrcode-core")
+        val html = validGettingStarted.replace("dalma-qr-compose", "dalma-qr-core")
         assertTrue(gettingStartedContentViolations(html).any { "missing Android module choice" in it })
     }
 
@@ -250,7 +250,7 @@ class DocsSiteCheckTest {
 
     @Test
     fun versionDriftIsReported() {
-        val html = validGettingStarted.replace("qrcode-core:0.5.5", "qrcode-core:0.0.1")
+        val html = validGettingStarted.replace("dalma-qr-core:0.5.5", "dalma-qr-core:0.0.1")
         assertTrue(gettingStartedContentViolations(html).any { "version drift" in it })
     }
 

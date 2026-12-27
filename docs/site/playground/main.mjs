@@ -10,7 +10,7 @@ import { createChecks, diagnosticText, renderMeasurements } from "./scanability.
 import { createConfig, withOutput } from "./config.mjs";
 import { generateExample } from "./codegen/index.mjs";
 import { createOptionsAdapter } from "./options.mjs";
-import * as web from "../../../qrcode-web/build/packages/js/styled-qr-kmp-qrcode-web.mjs";
+import * as web from "../../../dalma-qr-web/build/packages/js/dalma-qr-dalma-qr-web.mjs";
 
 const adapter = createOptionsAdapter(web);
 

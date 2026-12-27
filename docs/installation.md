@@ -27,13 +27,13 @@ Then choose the smallest module that provides the UI you need:
 ```kotlin
 dependencies {
     // Android XML layouts and imperative View code:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-android-view:<version>")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:<version>")
 
     // Or Jetpack Compose (also brings the Android View adapter):
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-compose:<version>")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:<version>")
 
     // Encoder, SVG renderer, and Android Bitmap renderer only:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-core:<version>")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:<version>")
 }
 ```
 
@@ -46,7 +46,7 @@ first request; its status page is linked from the repository's README badge afte
 
 The coordinates below are for migration planning. A GitHub release may appear
 before the corresponding Maven Central publication.
-Check the [Maven Central listing](https://central.sonatype.com/artifact/io.github.eugeneponomarev/qrcode-core)
+Check the [Maven Central listing](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core)
 for the version you need. If it is missing, use JitPack or wait for publication.
 
 Keep `google()` and `mavenCentral()` in `settings.gradle.kts`. Replace `<version>`
@@ -55,17 +55,17 @@ with a published Central version and choose **one** dependency:
 ```kotlin
 dependencies {
     // Compose includes the View adapter and core.
-    implementation("io.github.eugeneponomarev:qrcode-compose:<version>")
+    implementation("io.github.eugeneponomarev:dalma-qr-compose:<version>")
 
     // For XML or View code without Compose, use this instead.
-    // implementation("io.github.eugeneponomarev:qrcode-android-view:<version>")
+    // implementation("io.github.eugeneponomarev:dalma-qr-android-view:<version>")
 
     // For encoding, decoding and SVG on JVM or Android, use core alone.
-    // implementation("io.github.eugeneponomarev:qrcode-core:<version>")
+    // implementation("io.github.eugeneponomarev:dalma-qr-core:<version>")
 }
 ```
 
-Gradle selects the Android or JVM variant of `qrcode-core` automatically.
+Gradle selects the Android or JVM variant of `dalma-qr-core` automatically.
 When migrating from JitPack, replace the group on every direct Styled QR dependency.
 Remove the JitPack repository only if no other dependencies need it.
 
@@ -108,17 +108,17 @@ Features include:
 ## Modules and platforms
 
 The common Kotlin encoding and styling code is independent of platform UI
-frameworks. The `qrcode-core` module also provides native Android and iOS
+frameworks. The `dalma-qr-core` module also provides native Android and iOS
 renderers. Choose the platform layer that matches the host application:
 
 | Platform | Module / API | Use it in |
 | --- | --- | --- |
-| JVM | `qrcode-core` / `QrCodeGenerator` | QR encoding, matrix decoding and SVG output |
-| Android Views | `qrcode-android-view` / `StyledQrView` | Kotlin/Java code and XML layouts |
-| Android Compose | `qrcode-compose` / `StyledQrCode` | Jetpack Compose |
-| iOS UIKit | `qrcode-core` / `StyledQrImageRenderer` | UIKit code |
+| JVM | `dalma-qr-core` / `QrCodeGenerator` | QR encoding, matrix decoding and SVG output |
+| Android Views | `dalma-qr-android-view` / `StyledQrView` | Kotlin/Java code and XML layouts |
+| Android Compose | `dalma-qr-compose` / `StyledQrCode` | Jetpack Compose |
+| iOS UIKit | `dalma-qr-core` / `StyledQrImageRenderer` | UIKit code |
 | iOS SwiftUI | `examples/ios/StyledQrCodeView.swift` | `UIViewRepresentable` adapter in the app target |
-| Web / JavaScript | `qrcode-web` / `renderStyledQrSvg` | Browser applications bundled as ES modules |
+| Web / JavaScript | `dalma-qr-web` / `renderStyledQrSvg` | Browser applications bundled as ES modules |
 
 ## Quick start
 

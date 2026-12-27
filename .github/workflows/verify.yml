@@ -52,15 +52,15 @@ jobs:
           JITPACK: "true"
         run: >-
           ./gradlew --no-daemon
-          :qrcode-core:apiCheck
-          :qrcode-android-view:apiCheck
-          :qrcode-compose:apiCheck
-          :qrcode-core:jvmTest
-          :qrcode-core:assembleDebug
-          :qrcode-core:testDebugUnitTest
-          :qrcode-android-view:assembleDebug
-          :qrcode-compose:assembleDebug
-          :qrcode-android-view:testDebugUnitTest
+          :dalma-qr-core:apiCheck
+          :dalma-qr-android-view:apiCheck
+          :dalma-qr-compose:apiCheck
+          :dalma-qr-core:jvmTest
+          :dalma-qr-core:assembleDebug
+          :dalma-qr-core:testDebugUnitTest
+          :dalma-qr-android-view:assembleDebug
+          :dalma-qr-compose:assembleDebug
+          :dalma-qr-android-view:testDebugUnitTest
           :gallery-generator:test
           checkGallery
           --stacktrace
@@ -70,7 +70,7 @@ jobs:
           JITPACK: "true"
         run: >-
           ./gradlew --no-daemon
-          :qrcode-core:jsBrowserTest
+          :dalma-qr-core:jsBrowserTest
           --stacktrace
 
       - name: Run Web JS browser tests
@@ -78,18 +78,18 @@ jobs:
           JITPACK: "true"
         run: >-
           ./gradlew --no-daemon
-          :qrcode-web:jsBrowserTest
+          :dalma-qr-web:jsBrowserTest
           --stacktrace
 
-      # Both consumers must see the same :qrcode-web:assembleJsPackage output.
+      # Both consumers must see the same :dalma-qr-web:assembleJsPackage output.
       - name: Build and verify documentation site and Web npm package
         env:
           JITPACK: "true"
         run: >-
           ./gradlew --no-daemon
           checkDocsSite
-          :qrcode-web:verifyJsNpmPackage
-          :qrcode-web:packJsPackage
+          :dalma-qr-web:verifyJsNpmPackage
+          :dalma-qr-web:packJsPackage
           --stacktrace
 
       - name: Upload GitHub Pages artifact
@@ -108,19 +108,19 @@ jobs:
       - name: Compile and test generated Android examples
         run: |
           test -s tools/gallery-generator/build/generated/playground-tests/GeneratedPlaygroundKotlinTest.kt
-          test -s qrcode-compose/build/generated/playground-tests/GeneratedPlaygroundCompose.kt
-          test -s qrcode-android-view/build/generated/playground-tests/GeneratedPlaygroundViewTest.kt
+          test -s dalma-qr-compose/build/generated/playground-tests/GeneratedPlaygroundCompose.kt
+          test -s dalma-qr-android-view/build/generated/playground-tests/GeneratedPlaygroundViewTest.kt
           test -s tools/gallery-generator/build/generated/playground-swift/GeneratedPlayground.swift
 
           ./gradlew --no-daemon \
             :gallery-generator:test \
-            :qrcode-compose:compileDebugUnitTestKotlin \
-            :qrcode-android-view:testDebugUnitTest \
+            :dalma-qr-compose:compileDebugUnitTestKotlin \
+            :dalma-qr-android-view:testDebugUnitTest \
             --stacktrace
 
           test -f tools/gallery-generator/build/test-results/test/TEST-playground.generated.GeneratedPlaygroundKotlinTest.xml
-          test -f qrcode-android-view/build/test-results/testDebugUnitTest/TEST-playground.generated.GeneratedViewXmlTest.xml
-          find qrcode-compose/build -name GeneratedPlaygroundComposeKt.class -print -quit | grep -q .
+          test -f dalma-qr-android-view/build/test-results/testDebugUnitTest/TEST-playground.generated.GeneratedViewXmlTest.xml
+          find dalma-qr-compose/build -name GeneratedPlaygroundComposeKt.class -print -quit | grep -q .
 
       - name: Upload generated Swift example
         uses: actions/upload-artifact@v7.0.2
@@ -139,11 +139,11 @@ jobs:
           JITPACK: "true"
         run: >-
           ./gradlew --no-daemon --no-configuration-cache
-          :qrcode-core:publishKotlinMultiplatformPublicationToMavenLocal
-          :qrcode-core:publishAndroidReleasePublicationToMavenLocal
-          :qrcode-core:publishJvmPublicationToMavenLocal
-          :qrcode-android-view:publishMavenPublicationToMavenLocal
-          :qrcode-compose:publishMavenPublicationToMavenLocal
+          :dalma-qr-core:publishKotlinMultiplatformPublicationToMavenLocal
+          :dalma-qr-core:publishAndroidReleasePublicationToMavenLocal
+          :dalma-qr-core:publishJvmPublicationToMavenLocal
+          :dalma-qr-android-view:publishMavenPublicationToMavenLocal
+          :dalma-qr-compose:publishMavenPublicationToMavenLocal
           -x test
 
       - name: Upload Android unit test reports on failure
@@ -152,8 +152,8 @@ jobs:
         with:
           name: android-unit-test-reports
           path: |
-            qrcode-core/build/test-results/testDebugUnitTest/TEST-*.xml
-            qrcode-android-view/build/test-results/testDebugUnitTest/TEST-*.xml
+            dalma-qr-core/build/test-results/testDebugUnitTest/TEST-*.xml
+            dalma-qr-android-view/build/test-results/testDebugUnitTest/TEST-*.xml
           if-no-files-found: ignore
           retention-days: 7
 
@@ -186,7 +186,7 @@ jobs:
           ./gradlew \
             --no-daemon \
             --no-configuration-cache \
-            ":qrcode-core:${IOS_TEST_TASK}" \
+            ":dalma-qr-core:${IOS_TEST_TASK}" \
             --stacktrace
 
       - name: Print iOS test failures
@@ -196,7 +196,7 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
-          for report in Path("qrcode-core/build/test-results").rglob("TEST-*.xml"):
+          for report in Path("dalma-qr-core/build/test-results").rglob("TEST-*.xml"):
               for case in ET.parse(report).iter("testcase"):
                   for failure in case:
                       if failure.tag in {"failure", "error"}:
@@ -209,7 +209,7 @@ jobs:
       - name: Build iOS XCFramework
         run: >-
           ./gradlew --no-daemon --no-configuration-cache
-          :qrcode-core:assembleStyledQrKmpReleaseXCFramework
+          :dalma-qr-core:assembleStyledQrKmpReleaseXCFramework
           --stacktrace
 
       - name: Verify the public Swift API
@@ -233,9 +233,9 @@ jobs:
           repo="$(mktemp -d "$RUNNER_TEMP/qr-maven.XXXXXX")"
           version="$(awk -F= '/^VERSION_NAME=/{print $2}' gradle.properties)"
           ./gradlew --no-daemon --no-configuration-cache "-Dmaven.repo.local=$repo" \
-            :qrcode-core:publishToMavenLocal \
-            :qrcode-android-view:publishToMavenLocal \
-            :qrcode-compose:publishToMavenLocal --stacktrace
+            :dalma-qr-core:publishToMavenLocal \
+            :dalma-qr-android-view:publishToMavenLocal \
+            :dalma-qr-compose:publishToMavenLocal --stacktrace
           python3 scripts/verify-central-local.py "$repo" "$version"
           ./gradlew --no-daemon --no-configuration-cache -p tests/maven-consumer \
             "-PqrRepo=$repo" "-PqrVersion=$version" verifyConsumers --stacktrace
@@ -244,7 +244,7 @@ jobs:
         run: |
           mkdir -p build/ios-ci-framework
           ditto -c -k --sequesterRsrc --keepParent \
-            qrcode-core/build/XCFrameworks/release/StyledQrKmp.xcframework \
+            dalma-qr-core/build/XCFrameworks/release/StyledQrKmp.xcframework \
             build/ios-ci-framework/StyledQrKmp.xcframework.zip
           git rev-parse HEAD > build/ios-ci-framework/source-commit.txt
           awk -F= '/^VERSION_NAME=/{print $2}' gradle.properties > build/ios-ci-framework/library-version.txt
@@ -309,8 +309,8 @@ jobs:
         with:
           name: ios-test-reports
           path: |
-            qrcode-core/build/reports/tests/
-            qrcode-core/build/test-results/
+            dalma-qr-core/build/reports/tests/
+            dalma-qr-core/build/test-results/
             build/ios-swift-tests/
           retention-days: 14
           if-no-files-found: ignore

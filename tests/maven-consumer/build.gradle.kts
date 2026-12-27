@@ -9,9 +9,9 @@ plugins {
 
 val qrVersion = providers.gradleProperty("qrVersion").get()
 val expected = mapOf(
-    "android-compose" to setOf("qrcode-compose", "qrcode-android-view", "qrcode-core-android"),
-    "android-view" to setOf("qrcode-android-view", "qrcode-core-android"),
-    "jvm-core" to setOf("qrcode-core-jvm"),
+    "android-compose" to setOf("dalma-qr-compose", "dalma-qr-android-view", "dalma-qr-core-android"),
+    "android-view" to setOf("dalma-qr-android-view", "dalma-qr-core-android"),
+    "jvm-core" to setOf("dalma-qr-core-jvm"),
 )
 
 subprojects {
@@ -22,11 +22,11 @@ subprojects {
         doLast {
             val modules = graph.getByName(runtime).incoming.resolutionResult.allComponents
                 .mapNotNull { it.id as? ModuleComponentIdentifier }
-                .filter { it.module.startsWith("qrcode-") }
+                .filter { it.module.startsWith("dalma-qr-") }
             check(modules.all { it.group == "io.github.eugeneponomarev" && it.version == qrVersion }) {
                 "Unexpected QR coordinates: $modules"
             }
-            val actual = modules.map { it.module }.toSet() - "qrcode-core"
+            val actual = modules.map { it.module }.toSet() - "dalma-qr-core"
             check(actual == required) { "Expected $required, resolved $modules" }
             println("Verified $runtime: $modules")
         }

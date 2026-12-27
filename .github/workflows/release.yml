@@ -124,7 +124,7 @@ jobs:
       - name: Build the release XCFramework
         run: >-
           ./gradlew --no-daemon --no-configuration-cache
-          :qrcode-core:assembleStyledQrKmpReleaseXCFramework
+          :dalma-qr-core:assembleStyledQrKmpReleaseXCFramework
           --stacktrace
 
       - name: Verify the public Swift API
@@ -136,7 +136,7 @@ jobs:
       - name: Archive the XCFramework
         run: |
           ditto -c -k --sequesterRsrc --keepParent \
-            qrcode-core/build/XCFrameworks/release/StyledQrKmp.xcframework \
+            dalma-qr-core/build/XCFrameworks/release/StyledQrKmp.xcframework \
             StyledQrKmp.xcframework.zip
           shasum -a 256 StyledQrKmp.xcframework.zip > StyledQrKmp.xcframework.sha256
 
@@ -202,9 +202,9 @@ jobs:
       - name: Build and verify the npm package
         run: >-
           ./gradlew --no-daemon --no-configuration-cache
-          :qrcode-web:jsBrowserTest
-          :qrcode-web:verifyJsNpmPackage
-          :qrcode-web:packJsPackage
+          :dalma-qr-web:jsBrowserTest
+          :dalma-qr-web:verifyJsNpmPackage
+          :dalma-qr-web:packJsPackage
           --stacktrace
 
       - uses: actions/setup-node@v7.0.0
@@ -217,7 +217,7 @@ jobs:
         run: npm install --global npm@11
 
       - name: Publish npm package
-        run: npm publish ./qrcode-web/build/packages/js --access public
+        run: npm publish ./dalma-qr-web/build/packages/js --access public
 
   maven-central:
     permissions:

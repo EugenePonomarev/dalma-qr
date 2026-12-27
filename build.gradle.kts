@@ -13,7 +13,7 @@ plugins {
 
 apiValidation {
     // Public JavaScript API is verified through generated .d.mts in the Web PR.
-    ignoredProjects.add("qrcode-web")
+    ignoredProjects.add("dalma-qr-web")
 
     // Private executable tooling; not a published library API.
     ignoredProjects.add("gallery-generator")

@@ -8,7 +8,7 @@ const api = await import(
   pathToFileURL(
     join(
       root,
-      "qrcode-web/build/packages/js/styled-qr-kmp-qrcode-web.mjs",
+      "dalma-qr-web/build/packages/js/dalma-qr-dalma-qr-web.mjs",
     ),
   ).href
 );

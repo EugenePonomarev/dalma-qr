@@ -63,7 +63,14 @@ class DocsSiteCheckTest {
         assertTrue(failure.message.orEmpty().contains("Web module import"))
     }
 
-    private fun withSite(block: (Path) -> Unit) {
+    @Test
+    fun rebuildingSiteRemovesObsoleteFiles() = withSite(rebuild = true) { site ->
+        checkDocsSite(site)
+        assertTrue(!Files.exists(site.resolve("web/styled-qr-kmp-qrcode-web.mjs")))
+        assertTrue(!Files.exists(site.resolve("obsolete/nested/old.txt")))
+    }
+
+    private fun withSite(rebuild: Boolean = false, block: (Path) -> Unit) {
         val temporaryDirectory = Files.createTempDirectory("styled-qr-docs-site-")
 
         try {
@@ -114,7 +121,7 @@ class DocsSiteCheckTest {
             writeGallery(gallery, generated.files)
             Files.writeString(stylesheet, "body { margin: 0; }\n")
 
-            buildDocsSite(
+            fun generate() = buildDocsSite(
                 galleryDirectory = gallery,
                 outputDirectory = site,
                 stylesheet = stylesheet,
@@ -123,6 +130,14 @@ class DocsSiteCheckTest {
                 webPackageDirectory = webPackage,
             )
 
+            generate()
+            if (rebuild) {
+                Files.writeString(site.resolve("web/styled-qr-kmp-qrcode-web.mjs"), "obsolete")
+                val obsolete = site.resolve("obsolete/nested/old.txt")
+                Files.createDirectories(obsolete.parent)
+                Files.writeString(obsolete, "obsolete")
+                generate()
+            }
             block(site)
         } finally {
             temporaryDirectory.toFile().deleteRecursively()

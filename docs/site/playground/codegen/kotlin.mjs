@@ -4,18 +4,18 @@ import { finderImports, kotlinStyle } from "./kotlin-style.mjs";
 export function makeAndroidCode(config) {
   const styleName = config.logo ? "makeLogoQrStyle" : "makeQrStyle";
   return [
-    "import io.github.eugeneponomarev.styledqr.core.QrCodeGenerator",
-    "import io.github.eugeneponomarev.styledqr.core.QrErrorCorrectionLevel",
+    "import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator",
+    "import io.github.eugeneponomarev.dalmaqr.core.QrErrorCorrectionLevel",
     ...finderImports(config),
-    ...(config.galleryRaster ? ["import io.github.eugeneponomarev.styledqr.render.QrRasterRenderOptions", "import io.github.eugeneponomarev.styledqr.render.QrRasterSizeMode"] : []),
+    ...(config.galleryRaster ? ["import io.github.eugeneponomarev.dalmaqr.render.QrRasterRenderOptions", "import io.github.eugeneponomarev.dalmaqr.render.QrRasterSizeMode"] : []),
     ...(config.modules.functionPatternStyle === null ? [] : [
-      "import io.github.eugeneponomarev.styledqr.render.QrFunctionPatternStyle",
+      "import io.github.eugeneponomarev.dalmaqr.render.QrFunctionPatternStyle",
     ]),
-    "import io.github.eugeneponomarev.styledqr.render.QrModuleShape",
-    "import io.github.eugeneponomarev.styledqr.render.QrStyle",
-    "import io.github.eugeneponomarev.styledqr.render.QrStyleConfiguration",
-    "import io.github.eugeneponomarev.styledqr.render.SvgQrRenderer",
-    "import io.github.eugeneponomarev.styledqr.theme.QrThemes",
+    "import io.github.eugeneponomarev.dalmaqr.render.QrModuleShape",
+    "import io.github.eugeneponomarev.dalmaqr.render.QrStyle",
+    "import io.github.eugeneponomarev.dalmaqr.render.QrStyleConfiguration",
+    "import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer",
+    "import io.github.eugeneponomarev.dalmaqr.theme.QrThemes",
     "",
     `private fun ${styleName}(): QrStyle {`,
     ...kotlinStyle(config, "    "),

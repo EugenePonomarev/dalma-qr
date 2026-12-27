@@ -20,7 +20,7 @@ Compare the same URL with
 [square modules](https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/main/docs/gallery/story-square.svg)
 or [circular modules without a logo](https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/main/docs/gallery/story-circle.svg).
 The gallery URL is defined in
-[GalleryPayloads.kt](https://github.com/EugenePonomarev/styled-qr-kmp/blob/main/tools/gallery-generator/src/main/kotlin/io/github/eugeneponomarev/styledqr/gallery/GalleryPayloads.kt).
+[GalleryPayloads.kt](https://github.com/EugenePonomarev/styled-qr-kmp/blob/main/tools/gallery-generator/src/main/kotlin/io/github/eugeneponomarev/dalmaqr/gallery/GalleryPayloads.kt).
 
 ## Centre logos
 
@@ -57,9 +57,9 @@ Both sizing examples are SVG files with explicit pixel geometry.
 ## Start with a theme
 
 ```kotlin
-import io.github.eugeneponomarev.styledqr.core.QrCodeGenerator
-import io.github.eugeneponomarev.styledqr.render.SvgQrRenderer
-import io.github.eugeneponomarev.styledqr.theme.QrThemes
+import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
+import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 
 val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/styled-qr-kmp/")
 val style = QrThemes.Fintech.createStyle()

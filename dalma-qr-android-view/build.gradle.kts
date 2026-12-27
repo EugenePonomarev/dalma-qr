@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.eugeneponomarev.styledqr.android"
+    namespace = "io.github.eugeneponomarev.dalmaqr.android"
     compileSdk = 36
 
     testOptions {

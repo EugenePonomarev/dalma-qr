@@ -1,9 +1,9 @@
 package sample
 
-import io.github.eugeneponomarev.styledqr.core.QrCodeDecoder
-import io.github.eugeneponomarev.styledqr.core.QrCodeGenerator
-import io.github.eugeneponomarev.styledqr.render.SvgQrRenderer
-import io.github.eugeneponomarev.styledqr.theme.QrThemes
+import io.github.eugeneponomarev.dalmaqr.core.QrCodeDecoder
+import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
+import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 import javax.xml.parsers.DocumentBuilderFactory
 
 fun main() {

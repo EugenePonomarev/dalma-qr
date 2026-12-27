@@ -11,7 +11,7 @@ Run commands from the repository root:
 ```
 
 Recipes are defined in
-[src/main/kotlin/io/github/eugeneponomarev/styledqr/gallery/GalleryCatalog.kt](src/main/kotlin/io/github/eugeneponomarev/styledqr/gallery/GalleryCatalog.kt).
+[src/main/kotlin/io/github/eugeneponomarev/dalmaqr/gallery/GalleryCatalog.kt](src/main/kotlin/io/github/eugeneponomarev/dalmaqr/gallery/GalleryCatalog.kt).
 
 `updateGallery` writes the expected SVG files and generated manifest to
 `docs/gallery`. Unexpected files cause an error and must be reviewed and

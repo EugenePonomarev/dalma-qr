@@ -19,9 +19,9 @@ checked against the Reed–Solomon budget, equivalent output on Android, iOS and
 **No ZXing, no Google Play services.**
 
 ```kotlin
-import io.github.eugeneponomarev.styledqr.core.QrCodeGenerator
-import io.github.eugeneponomarev.styledqr.render.SvgQrRenderer
-import io.github.eugeneponomarev.styledqr.theme.QrThemes
+import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
+import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 
 val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/styled-qr-kmp/")
 val style = QrThemes.Fintech.createStyle()

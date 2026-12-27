@@ -4,7 +4,7 @@ import { finderImports, kotlinStyle } from "./kotlin-style.mjs";
 export function makeAndroidViewCode(config) {
   return [
     "<!-- res/layout/activity_main.xml -->",
-    '<io.github.eugeneponomarev.styledqr.android.StyledQrView',
+    '<io.github.eugeneponomarev.dalmaqr.android.StyledQrView',
     '    xmlns:android="http://schemas.android.com/apk/res/android"',
     '    android:id="@+id/qrView"',
     '    android:layout_width="240dp"',

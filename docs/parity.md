@@ -170,7 +170,7 @@ Android:
 ```kotlin
 fun renderParityQr(
     logoBitmap: android.graphics.Bitmap,
-): io.github.eugeneponomarev.styledqr.android.QrBitmapRenderResult {
+): io.github.eugeneponomarev.dalmaqr.android.QrBitmapRenderResult {
     val options = QrStyleConfiguration().apply {
         backgroundHex = "#FFF0CC"
         quietZoneModules = 4
@@ -214,7 +214,7 @@ fun renderParityQr(
 ```
 
 The renderer and result are in
-`io.github.eugeneponomarev.styledqr.android`, encoding types are in `.core`,
+`io.github.eugeneponomarev.dalmaqr.android`, encoding types are in `.core`,
 and style/output types are in `.render`.
 
 Swift:

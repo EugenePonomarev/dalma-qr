@@ -46,7 +46,7 @@ On macOS with Xcode and an installed iOS simulator, verify the native API with:
 ```bash
 # Use iosX64Test on an Intel Mac.
 ./gradlew --no-configuration-cache :dalma-qr-core:iosSimulatorArm64Test
-./gradlew --no-configuration-cache :dalma-qr-core:assembleStyledQrKmpReleaseXCFramework
+./gradlew --no-configuration-cache :dalma-qr-core:assembleDalmaQRReleaseXCFramework
 bash scripts/verify-ios-swift-api.sh
 bash scripts/test-ios-swift-api.sh
 ```
@@ -64,7 +64,7 @@ Compose UI solely to expose a Compose API.
 
 1. Set `VERSION_NAME` in `gradle.properties`.
 2. Run `./gradlew updateVersionedDocs` to regenerate `README.md`
-   and `StyledQrKmp.podspec`.
+   and `DalmaQR.podspec`.
 3. Update `CHANGELOG.md` and include the source changes, templates,
    and generated documentation in a pull request.
 4. Merge after the `Verify` workflow succeeds, then wait for verification

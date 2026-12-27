@@ -263,13 +263,13 @@ internal fun gettingStartedContentViolations(html: String): List<String> = build
     if (artifacts != setOf("core", "android-view", "compose")) {
         add("getting-started.html: missing Android module choice")
     }
-    if (!html.contains("<details") || !html.contains("StyledQrKmp.podspec")) {
+    if (!html.contains("<details") || !html.contains("DalmaQR.podspec")) {
         add("getting-started.html: missing CocoaPods alternative")
     }
     val tag = Regex("""releases/tag/([^"]+)""").find(html)?.groupValues?.get(1)
     if (tag != null) {
         val versions = Regex(""":dalma-qr-(?:core|android-view|compose):([^"]+)""").findAll(html).map { it.groupValues[1] } +
-            Regex("""/styled-qr-kmp/([^/]+)/StyledQrKmp\.podspec""").findAll(html).map { it.groupValues[1] }
+            Regex("""/styled-qr-kmp/([^/]+)/DalmaQR\.podspec""").findAll(html).map { it.groupValues[1] }
         if (versions.any { it != tag }) add("getting-started.html: version drift")
     }
     if (!html.contains("playground.html#theme=fintech") && !html.contains("playground.html#preset=")) {

@@ -4,7 +4,9 @@
 
 ## iOS UIKit and SwiftUI
 
-The generated KMP framework is named `StyledQrKmp`. Kotlin/Native cannot make a Kotlin subclass
+For 0.6.0, replace the previous framework or pod with `DalmaQR` and update Swift imports to `import DalmaQR`. Keep existing renderer and model names.
+
+The generated KMP framework is named `DalmaQR`. Kotlin/Native cannot make a Kotlin subclass
 of `UIImageView` a usable Swift type, so the iOS public API is the Swift-importable
 `StyledQrImageRenderer`. It returns a native `UIImage` that belongs in an ordinary UIKit view.
 
@@ -37,7 +39,7 @@ cannot be handled with Swift `do`/`catch`.
 
 ```swift
 import UIKit
-import StyledQrKmp
+import DalmaQR
 
 let renderer = StyledQrImageRenderer()
 let options = QrStyleConfiguration()

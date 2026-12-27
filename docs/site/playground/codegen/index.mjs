@@ -62,13 +62,13 @@ function platformExample(platform, config) {
       return {
         language: "Swift · SwiftUI",
         code: makeSwiftCode(config, { swiftUI: true }),
-        note: "Add StyledQrKmp.xcframework to your iOS target. Render once per configuration and pass the result to QrCodeView.",
+        note: "Add DalmaQR.xcframework to your iOS target. Render once per configuration and pass the result to QrCodeView.",
       };
     case "ios":
       return {
         language: "Swift · UIKit",
         code: makeSwiftCode(config),
-        note: "Add StyledQrKmp.xcframework to your Xcode target.",
+        note: "Add DalmaQR.xcframework to your Xcode target.",
       };
     default:
       return { language: "", code: "", note: "Select a supported platform." };

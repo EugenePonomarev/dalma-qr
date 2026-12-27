@@ -697,12 +697,12 @@ val svg = SvgQrRenderer.render(qrCode, style)</code></pre>
         <p class="eyebrow">02 / iOS</p>
         <h2 id="ios">Render a native image.<a class="heading-anchor" href="#ios" aria-label="Link to this section">#</a></h2>
         <p>
-          Download <code>StyledQrKmp.xcframework.zip</code> from a GitHub
+          Download <code>DalmaQR.xcframework.zip</code> from a GitHub
           Release. Add the extracted framework to your Xcode target and
-          import <code>StyledQrKmp</code>.
+          import <code>DalmaQR</code>.
         </p>
         <pre data-language="swift"><code>import UIKit
-import StyledQrKmp
+import DalmaQR
 
 let renderer = StyledQrImageRenderer()
 renderer.content = "${GalleryPayloads.projectUrl}"
@@ -722,10 +722,10 @@ let image = renderer.render(
         <details>
           <summary>Install with CocoaPods</summary>
           <p>Add the pod to your Podfile, referencing the public release tag:</p>
-          <pre data-language="ruby"><code>pod "StyledQrKmp",
-    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/${escapeHtml(version)}/StyledQrKmp.podspec"</code></pre>
+          <pre data-language="ruby"><code>pod "DalmaQR",
+    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/${escapeHtml(version)}/DalmaQR.podspec"</code></pre>
           <p>Run <code>pod install</code> and open the generated <code>.xcworkspace</code>.
-             To update, change the tag in the URL and run <code>pod update StyledQrKmp</code>.</p>
+             To update, change the tag in the URL and run <code>pod update DalmaQR</code>.</p>
         </details>
       </div>
 

@@ -73,15 +73,15 @@ Remove the JitPack repository only if no other dependencies need it.
 
 Replace `TAG` in the podspec URL with the GitHub release tag.
 
-Every GitHub Release contains `StyledQrKmp.xcframework.zip`, built on macOS for iPhone devices
-and Intel/Apple Silicon simulators. Add the extracted `StyledQrKmp.xcframework` to an Xcode target
-under **Frameworks, Libraries, and Embedded Content**, then import `StyledQrKmp`.
+Every GitHub Release contains `DalmaQR.xcframework.zip`, built on macOS for iPhone devices
+and Intel/Apple Silicon simulators. Add the extracted `DalmaQR.xcframework` to an Xcode target
+under **Frameworks, Libraries, and Embedded Content**, then import `DalmaQR`.
 
 For CocoaPods without a private token, reference the standalone podspec at the public release tag:
 
 ```ruby
-pod "StyledQrKmp",
-    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/TAG/StyledQrKmp.podspec"
+pod "DalmaQR",
+    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/TAG/DalmaQR.podspec"
 ```
 
 The standalone podspec downloads the matching XCFramework from that GitHub Release. Do not use
@@ -91,7 +91,7 @@ framework archive.
 Run `pod install`, then open the generated `.xcworkspace` file.
 
 To update an existing installation, change the podspec URL to the desired
-release tag and run `pod update StyledQrKmp`.
+release tag and run `pod update DalmaQR`.
 
 Features include:
 

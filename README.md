@@ -96,7 +96,7 @@ dependencies {
 }
 ```
 
-**iOS:** every GitHub Release ships `StyledQrKmp.xcframework.zip`; a standalone podspec is
+**iOS:** every GitHub Release ships `DalmaQR.xcframework.zip`; a standalone podspec is
 available at the release tag. **Web:** `npm install dalma-qr@0.6.0`.
 Details and feature list: [docs/installation.md](docs/installation.md).
 

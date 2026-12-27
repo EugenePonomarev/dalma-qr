@@ -29,7 +29,7 @@ export function makeSwiftCode(config, { swiftUI = false } = {}) {
   const lines = [
     ...(swiftUI ? ["import SwiftUI"] : []),
     "import UIKit",
-    "import StyledQrKmp",
+    "import DalmaQR",
     "",
     "@MainActor",
     config.logo

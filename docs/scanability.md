@@ -57,7 +57,7 @@ constructing a style must be handled before calling it.
 ### Swift
 
 ```swift
-import StyledQrKmp
+import DalmaQR
 
 let code = QrCodeGenerator.shared.encodeText(
     text: "https://eugeneponomarev.github.io/styled-qr-kmp/", errorCorrection: .h, minVersion: 1, maxVersion: 40

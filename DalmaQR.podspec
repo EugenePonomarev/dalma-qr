@@ -1,9 +1,9 @@
 Pod::Spec.new do |spec|
-  spec.name                  = "StyledQrKmp"
+  spec.name                  = "DalmaQR"
   spec.version               = "0.6.0"
-  spec.summary               = "Dependency-free Kotlin Multiplatform QR-code generator with styled rendering."
+  spec.summary               = "Create QR codes with custom shapes, gradients and logos on iOS."
   spec.description           = <<-DESC
-Styled QR KMP creates QR codes without ZXing or another QR-generation library.
+Dalma QR creates QR codes without ZXing or another QR-generation library.
 The prebuilt framework includes the shared encoder and UIKit image renderer.
   DESC
   spec.homepage              = "https://github.com/EugenePonomarev/styled-qr-kmp"
@@ -13,7 +13,7 @@ The prebuilt framework includes the shared encoder and UIKit image renderer.
   spec.swift_version         = "5.0"
   spec.static_framework      = true
   spec.source                = {
-    :http => "https://github.com/EugenePonomarev/styled-qr-kmp/releases/download/#{spec.version}/StyledQrKmp.xcframework.zip"
+    :http => "https://github.com/EugenePonomarev/styled-qr-kmp/releases/download/#{spec.version}/DalmaQR.xcframework.zip"
   }
-  spec.vendored_frameworks   = "StyledQrKmp.xcframework"
+  spec.vendored_frameworks   = "DalmaQR.xcframework"
 end

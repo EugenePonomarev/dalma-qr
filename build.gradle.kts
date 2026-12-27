@@ -36,10 +36,10 @@ val libraryVersion = providers
     .get()
 
 val readmeTemplate = layout.projectDirectory.file("docs/templates/README.md.template")
-val podspecTemplate = layout.projectDirectory.file("docs/templates/StyledQrKmp.podspec.template")
+val podspecTemplate = layout.projectDirectory.file("docs/templates/DalmaQR.podspec.template")
 
 val readme = layout.projectDirectory.file("README.md")
-val podspec = layout.projectDirectory.file("StyledQrKmp.podspec")
+val podspec = layout.projectDirectory.file("DalmaQR.podspec")
 
 val versionPlaceholder = "{{VERSION_NAME}}"
 
@@ -109,7 +109,7 @@ tasks.register("checkVersionedDocs") {
             podspecFile.readText() ==
                     VersionedFileRenderer.render(podspecTemplateFile, releaseVersion),
         ) {
-            "StyledQrKmp.podspec is out of date. Run ./gradlew updateVersionedDocs and commit the result."
+            "DalmaQR.podspec is out of date. Run ./gradlew updateVersionedDocs and commit the result."
         }
     }
 }

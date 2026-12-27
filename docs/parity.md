@@ -221,7 +221,7 @@ Swift:
 
 ```swift
 import UIKit
-import StyledQrKmp
+import DalmaQR
 
 @MainActor
 func renderParityQr(logoImage: UIImage) -> QrImageRenderResult {

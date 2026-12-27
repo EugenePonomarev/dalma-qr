@@ -209,7 +209,7 @@ jobs:
       - name: Build iOS XCFramework
         run: >-
           ./gradlew --no-daemon --no-configuration-cache
-          :dalma-qr-core:assembleStyledQrKmpReleaseXCFramework
+          :dalma-qr-core:assembleDalmaQRReleaseXCFramework
           --stacktrace
 
       - name: Verify the public Swift API
@@ -244,13 +244,13 @@ jobs:
         run: |
           mkdir -p build/ios-ci-framework
           ditto -c -k --sequesterRsrc --keepParent \
-            dalma-qr-core/build/XCFrameworks/release/StyledQrKmp.xcframework \
-            build/ios-ci-framework/StyledQrKmp.xcframework.zip
+            dalma-qr-core/build/XCFrameworks/release/DalmaQR.xcframework \
+            build/ios-ci-framework/DalmaQR.xcframework.zip
           git rev-parse HEAD > build/ios-ci-framework/source-commit.txt
           awk -F= '/^VERSION_NAME=/{print $2}' gradle.properties > build/ios-ci-framework/library-version.txt
           (
             cd build/ios-ci-framework
-            shasum -a 256 StyledQrKmp.xcframework.zip > StyledQrKmp.xcframework.sha256
+            shasum -a 256 DalmaQR.xcframework.zip > DalmaQR.xcframework.sha256
           )
 
       - name: Upload the verified iOS framework
@@ -272,10 +272,10 @@ jobs:
           set -euo pipefail
 
           ditto -x -k \
-            build/ios-ci-framework/StyledQrKmp.xcframework.zip \
+            build/ios-ci-framework/DalmaQR.xcframework.zip \
             build/playground-framework
 
-          xcframework="build/playground-framework/StyledQrKmp.xcframework"
+          xcframework="build/playground-framework/DalmaQR.xcframework"
           simulator_slice=""
 
           for candidate in "$xcframework"/ios-*-simulator; do
@@ -300,7 +300,7 @@ jobs:
             -target "$swift_target" \
             -sdk "$sdk_path" \
             -F "$simulator_slice" \
-            -framework StyledQrKmp \
+            -framework DalmaQR \
             -typecheck build/playground-swift/GeneratedPlayground.swift
 
       - name: Upload iOS test reports

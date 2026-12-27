@@ -64,13 +64,46 @@ class DocsSiteCheckTest {
     }
 
     @Test
-    fun rebuildingSiteRemovesObsoleteFiles() = withSite(rebuild = true) { site ->
+    fun rebuildingSiteRemovesObsoleteFiles() = withSite(beforeBuild = { site, generate ->
+        generate()
+        listOf("core", "web").forEach { module ->
+            Files.delete(site.resolve("web/dalma-qr-dalma-qr-$module.mjs"))
+            Files.writeString(site.resolve("web/styled-qr-kmp-qrcode-$module.mjs"), "obsolete")
+        }
+    }) { site ->
         checkDocsSite(site)
-        assertTrue(!Files.exists(site.resolve("web/styled-qr-kmp-qrcode-web.mjs")))
-        assertTrue(!Files.exists(site.resolve("obsolete/nested/old.txt")))
     }
 
-    private fun withSite(rebuild: Boolean = false, block: (Path) -> Unit) {
+    @Test
+    fun unrelatedOutputIsLeftIntact() = withSite(beforeBuild = { site, generate ->
+        Files.createDirectories(site)
+        val index = site.resolve("index.html")
+        Files.writeString(index, "another project")
+        assertFailsWith<IllegalArgumentException> { generate() }
+        assertTrue(Files.readString(index) == "another project")
+        assertTrue(!Files.exists(site.resolve("gallery")))
+        Files.delete(index)
+    }) { site -> checkDocsSite(site) }
+
+    @Test
+    fun unexpectedFileStopsCleanupBeforeAnyChanges() = withSite(beforeBuild = { site, generate ->
+        generate()
+        val legacy = site.resolve("web/styled-qr-kmp-qrcode-web.mjs")
+        val extra = site.resolve("gallery/notes.txt")
+        Files.writeString(legacy, "obsolete")
+        Files.writeString(extra, "keep")
+        Files.writeString(site.resolve("index.html"), "unchanged")
+        assertFailsWith<IllegalArgumentException> { generate() }
+        assertTrue(Files.readString(extra) == "keep")
+        assertTrue(Files.readString(legacy) == "obsolete")
+        assertTrue(Files.readString(site.resolve("index.html")) == "unchanged")
+        Files.delete(extra)
+    }) { site -> checkDocsSite(site) }
+
+    private fun withSite(
+        beforeBuild: (Path, () -> Unit) -> Unit = { _, _ -> },
+        block: (Path) -> Unit,
+    ) {
         val temporaryDirectory = Files.createTempDirectory("styled-qr-docs-site-")
 
         try {
@@ -130,14 +163,8 @@ class DocsSiteCheckTest {
                 webPackageDirectory = webPackage,
             )
 
+            beforeBuild(site, ::generate)
             generate()
-            if (rebuild) {
-                Files.writeString(site.resolve("web/styled-qr-kmp-qrcode-web.mjs"), "obsolete")
-                val obsolete = site.resolve("obsolete/nested/old.txt")
-                Files.createDirectories(obsolete.parent)
-                Files.writeString(obsolete, "obsolete")
-                generate()
-            }
             block(site)
         } finally {
             temporaryDirectory.toFile().deleteRecursively()

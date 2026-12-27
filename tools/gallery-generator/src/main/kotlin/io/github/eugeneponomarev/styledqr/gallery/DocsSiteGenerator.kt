@@ -1073,7 +1073,24 @@ internal fun buildDocsSite(
                 "Unexpected site output entry: $path"
             }
         }
-        existing.sortedByDescending { it.nameCount }.forEach { Files.delete(it) }
+        // Validate the entire tree before writing anything. Never recursively delete CLI output.
+        val files = existing.filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.toSet()
+        if (files.isNotEmpty()) {
+            val legacy = setOf(
+                output.resolve("web/styled-qr-kmp-qrcode-core.mjs"),
+                output.resolve("web/styled-qr-kmp-qrcode-web.mjs"),
+            )
+            val expected = expectedDocsSiteFiles().map { output.resolve(it) }.toSet()
+            val required = expected.filterNot { it.startsWith(output.resolve("web")) }
+            require(files.containsAll(required)) {
+                "Refusing to overwrite unrecognized or incomplete site output: $output"
+            }
+            val unknown = files - expected - legacy
+            require(unknown.isEmpty()) {
+                "Refusing to overwrite site output containing unrelated files: $unknown"
+            }
+            files.intersect(legacy).forEach { Files.delete(it) }
+        }
     }
 
     val galleryOutput = output.resolve("gallery")

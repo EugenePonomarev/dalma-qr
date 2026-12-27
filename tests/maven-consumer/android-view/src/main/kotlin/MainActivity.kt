@@ -2,8 +2,8 @@ package sample.qrview
 
 import android.app.Activity
 import android.os.Bundle
-import io.github.eugeneponomarev.styledqr.android.StyledQrView
-import io.github.eugeneponomarev.styledqr.theme.QrThemes
+import io.github.eugeneponomarev.dalmaqr.android.StyledQrView
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 
 class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

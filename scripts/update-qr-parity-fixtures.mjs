@@ -182,7 +182,7 @@ const fields = [
 
 const kotlin = [
   "// Frozen contract snapshots. Regenerate only as an explicit reviewed change.",
-  "package io.github.eugeneponomarev.styledqr.fixtures",
+  "package io.github.eugeneponomarev.dalmaqr.fixtures",
   "",
   "internal data class QrParitySnapshot(",
   "    val id: String,",
@@ -224,7 +224,7 @@ const kotlin = [
 const fixtureRoot = join(root, "tests/fixtures");
 const kotlinDirectory = join(
   fixtureRoot,
-  "kotlin/io/github/eugeneponomarev/styledqr/fixtures",
+  "kotlin/io/github/eugeneponomarev/dalmaqr/fixtures",
 );
 
 mkdirSync(kotlinDirectory, { recursive: true });

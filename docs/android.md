@@ -29,7 +29,7 @@ The same component supports XML. Its `qrLogo` attribute accepts a bitmap, vector
 drawable resource. Its logo area is still validated by the shared renderer.
 
 ```xml
-<io.github.eugeneponomarev.styledqr.android.StyledQrView
+<io.github.eugeneponomarev.dalmaqr.android.StyledQrView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="240dp"
@@ -45,7 +45,7 @@ drawable resource. Its logo area is still validated by the shared renderer.
 A safe foreground gradient can also be configured directly from XML:
 
 ```xml
-<io.github.eugeneponomarev.styledqr.android.StyledQrView
+<io.github.eugeneponomarev.dalmaqr.android.StyledQrView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="240dp"
@@ -102,7 +102,7 @@ StyledQrCode(
 The XML adapter also supports an independent logo background, shape and radius:
 
 ```xml
-<io.github.eugeneponomarev.styledqr.android.StyledQrView
+<io.github.eugeneponomarev.dalmaqr.android.StyledQrView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="240dp"

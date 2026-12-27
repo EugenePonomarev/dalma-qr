@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "io.github.eugeneponomarev.styledqr.compose"
+    namespace = "io.github.eugeneponomarev.dalmaqr.compose"
     compileSdk = 36
 
     defaultConfig {

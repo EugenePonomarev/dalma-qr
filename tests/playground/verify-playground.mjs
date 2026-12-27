@@ -325,7 +325,7 @@ for (const mode of [null, ...patternModes]) {
     } else {
       assert.ok(code.includes(`configuration.functionPatternStyle = QrFunctionPatternStyle.${name}\n`));
       if (platform !== "android-view") {
-        assert.ok(code.includes("import io.github.eugeneponomarev.styledqr.render.QrFunctionPatternStyle"));
+        assert.ok(code.includes("import io.github.eugeneponomarev.dalmaqr.render.QrFunctionPatternStyle"));
       }
     }
   }
@@ -1360,7 +1360,7 @@ if (process.argv.includes("--emit-kotlin")) {
   const activityBody = generatedView.slice(activityStart).trim();
 
   assert.ok(
-    xml.includes("io.github.eugeneponomarev.styledqr.android.StyledQrView"),
+    xml.includes("io.github.eugeneponomarev.dalmaqr.android.StyledQrView"),
     "Generated XML view is missing",
   );
   assert.ok(
@@ -1386,13 +1386,13 @@ if (process.argv.includes("--emit-kotlin")) {
     "package playground.generated",
     "",
     "import android.app.Activity",
-    "import io.github.eugeneponomarev.styledqr.android.StyledQrView",
-    "import io.github.eugeneponomarev.styledqr.core.QrErrorCorrectionLevel",
-    "import io.github.eugeneponomarev.styledqr.render.QrFinderPatternLayerShape",
-    "import io.github.eugeneponomarev.styledqr.render.QrFunctionPatternStyle",
-    "import io.github.eugeneponomarev.styledqr.render.QrModuleShape",
-    "import io.github.eugeneponomarev.styledqr.render.QrStyleConfiguration",
-    "import io.github.eugeneponomarev.styledqr.theme.QrThemes",
+    "import io.github.eugeneponomarev.dalmaqr.android.StyledQrView",
+    "import io.github.eugeneponomarev.dalmaqr.core.QrErrorCorrectionLevel",
+    "import io.github.eugeneponomarev.dalmaqr.render.QrFinderPatternLayerShape",
+    "import io.github.eugeneponomarev.dalmaqr.render.QrFunctionPatternStyle",
+    "import io.github.eugeneponomarev.dalmaqr.render.QrModuleShape",
+    "import io.github.eugeneponomarev.dalmaqr.render.QrStyleConfiguration",
+    "import io.github.eugeneponomarev.dalmaqr.theme.QrThemes",
     "import javax.xml.parsers.DocumentBuilderFactory",
     "import org.xml.sax.InputSource",
     "import java.io.StringReader",
@@ -1425,7 +1425,7 @@ if (process.argv.includes("--emit-kotlin")) {
     "            InputSource(StringReader(xml)),",
     "        )",
     "        kotlin.test.assertEquals(",
-    '            "io.github.eugeneponomarev.styledqr.android.StyledQrView",',
+    '            "io.github.eugeneponomarev.dalmaqr.android.StyledQrView",',
     "            document.documentElement.tagName,",
     "        )",
     "        kotlin.test.assertEquals(",

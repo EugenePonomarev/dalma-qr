@@ -40,7 +40,7 @@ kotlin {
             target.binaries.framework {
                 baseName = "StyledQrKmp"
                 isStatic = true
-                binaryOption("bundleId", "io.github.eugeneponomarev.styledqr")
+                binaryOption("bundleId", "io.github.eugeneponomarev.dalmaqr")
                 xcframework.add(this)
             }
         }
@@ -62,7 +62,7 @@ kotlin {
 }
 
 android {
-    namespace = "io.github.eugeneponomarev.styledqr"
+    namespace = "io.github.eugeneponomarev.dalmaqr"
     compileSdk = 36
 
     testOptions {

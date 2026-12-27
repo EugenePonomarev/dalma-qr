@@ -6,8 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.eugeneponomarev.styledqr.compose.StyledQrCode
-import io.github.eugeneponomarev.styledqr.theme.QrThemes
+import io.github.eugeneponomarev.dalmaqr.compose.StyledQrCode
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -28,7 +28,7 @@ function kotlinShape(shape) {
 
 export function finderImports({ finders }) {
   return finders.outer.shape || finders.center.shape
-    ? ["import io.github.eugeneponomarev.styledqr.render.QrFinderPatternLayerShape"]
+    ? ["import io.github.eugeneponomarev.dalmaqr.render.QrFinderPatternLayerShape"]
     : [];
 }
 
@@ -48,7 +48,7 @@ export function kotlinStyle(config, indent = "") {
       `${indent}requireNotNull(configuration.logo).apply {`,
       `${indent}    sizeFraction = ${doubleLiteral(sizeFraction)}`,
       `${indent}    paddingFraction = ${doubleLiteral(paddingFraction)}`,
-      `${indent}    backgroundShape = io.github.eugeneponomarev.styledqr.render.QrLogoBackgroundShape.${kotlinShape(backgroundShape)}`,
+      `${indent}    backgroundShape = io.github.eugeneponomarev.dalmaqr.render.QrLogoBackgroundShape.${kotlinShape(backgroundShape)}`,
     );
     if (backgroundHex != null) lines.push(`${indent}    backgroundHex = ${kotlinString(backgroundHex)}`);
     if (backgroundAlpha != null) lines.push(`${indent}    backgroundAlpha = ${backgroundAlpha}`);
@@ -95,7 +95,7 @@ export function kotlinStyle(config, indent = "") {
   if (config.gradient) {
     const { startColor, endColor, ...points } = config.gradient;
     lines.push(
-      `${indent}configuration.foregroundGradient = io.github.eugeneponomarev.styledqr.render.QrGradientConfiguration().apply {`,
+      `${indent}configuration.foregroundGradient = io.github.eugeneponomarev.dalmaqr.render.QrGradientConfiguration().apply {`,
       `${indent}    startColorHex = ${kotlinString(startColor)}`,
       `${indent}    endColorHex = ${kotlinString(endColor)}`,
       ...Object.entries(points).map(([key, value]) => `${indent}    ${key} = ${doubleLiteral(value)}`),

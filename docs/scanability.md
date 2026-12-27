@@ -31,10 +31,10 @@ real scanning devices and conditions.
 ### Kotlin (Android and common code)
 
 ```kotlin
-import io.github.eugeneponomarev.styledqr.core.QrCodeGenerator
-import io.github.eugeneponomarev.styledqr.render.QrRasterRenderOptions
-import io.github.eugeneponomarev.styledqr.render.QrStyle
-import io.github.eugeneponomarev.styledqr.render.analyzeScanability
+import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
+import io.github.eugeneponomarev.dalmaqr.render.QrRasterRenderOptions
+import io.github.eugeneponomarev.dalmaqr.render.QrStyle
+import io.github.eugeneponomarev.dalmaqr.render.analyzeScanability
 
 val code = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/styled-qr-kmp/")
 val style = QrStyle()

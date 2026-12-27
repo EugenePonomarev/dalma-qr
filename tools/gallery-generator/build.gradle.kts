@@ -19,7 +19,7 @@ dependencies {
     testImplementation(kotlin("test-junit"))
 }
 
-val galleryMainClass = "io.github.eugeneponomarev.styledqr.gallery.GalleryGeneratorKt"
+val galleryMainClass = "io.github.eugeneponomarev.dalmaqr.gallery.GalleryGeneratorKt"
 val logoInputsDirectory = rootProject.layout.projectDirectory.dir("docs/gallery-inputs")
 val committedGalleryDirectory = rootProject.layout.projectDirectory.dir("docs/gallery")
 
@@ -130,7 +130,7 @@ tasks.register<JavaExec>("assembleDocsSite") {
     val siteVersion = providers.gradleProperty("VERSION_NAME").get()
 
     mainClass.set(
-        "io.github.eugeneponomarev.styledqr.gallery.DocsSiteGeneratorKt",
+        "io.github.eugeneponomarev.dalmaqr.gallery.DocsSiteGeneratorKt",
     )
     classpath = sourceSets.main.get().runtimeClasspath
 
@@ -174,7 +174,7 @@ tasks.register<JavaExec>("verifyDocsSite") {
     val siteOutputDirectory = rootProject.layout.buildDirectory.dir("docs-site")
 
     mainClass.set(
-        "io.github.eugeneponomarev.styledqr.gallery.DocsSiteCheckKt",
+        "io.github.eugeneponomarev.dalmaqr.gallery.DocsSiteCheckKt",
     )
     classpath = sourceSets.main.get().runtimeClasspath
 

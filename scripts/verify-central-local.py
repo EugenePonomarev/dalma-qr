@@ -5,10 +5,10 @@ import sys
 import xml.etree.ElementTree as ET
 
 GROUP = "io.github.eugeneponomarev"
-CORE = "qrcode-core"
+CORE = "dalma-qr-core"
 TARGETS = {"android", "jvm", "js", "wasmjs", "iosx64", "iosarm64", "iossimulatorarm64"}
-ADAPTERS = {"qrcode-android-view": {CORE, CORE + "-android"},
-            "qrcode-compose": {"qrcode-android-view"}}
+ADAPTERS = {"dalma-qr-android-view": {CORE, CORE + "-android"},
+            "dalma-qr-compose": {"dalma-qr-android-view"}}
 
 
 def require(condition, reason):
@@ -55,7 +55,7 @@ def verify(repository, version):
         if artifact in ADAPTERS:
             deps = pom.findall("{*}dependencies/{*}dependency")
             internal = [(field("groupId", d), field("artifactId", d), field("version", d))
-                        for d in deps if field("artifactId", d).startswith("qrcode-")]
+                        for d in deps if field("artifactId", d).startswith("dalma-qr-")]
             require(internal and all(g == GROUP and a in ADAPTERS[artifact] and v == version
                                      for g, a, v in internal),
                     f"{artifact}: unexpected internal dependencies {internal}")

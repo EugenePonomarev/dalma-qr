@@ -7,5 +7,5 @@ kotlin { jvmToolchain(17) }
 application { mainClass.set("sample.MainKt") }
 
 dependencies {
-    implementation("io.github.eugeneponomarev:qrcode-core:" + providers.gradleProperty("qrVersion").get())
+    implementation("io.github.eugeneponomarev:dalma-qr-core:" + providers.gradleProperty("qrVersion").get())
 }

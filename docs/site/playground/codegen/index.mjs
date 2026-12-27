@@ -43,20 +43,20 @@ function platformExample(platform, config) {
       return {
         language: "Kotlin",
         code: makeAndroidCode(config),
-        note: config.logo ? "Add qrcode-core for SVG rendering."
-          : "Add qrcode-core and call renderQr() to get the SVG. Blank input returns null.",
+        note: config.logo ? "Add dalma-qr-core for SVG rendering."
+          : "Add dalma-qr-core and call renderQr() to get the SVG. Blank input returns null.",
       };
     case "android-view":
       return {
         language: "XML + Kotlin",
         code: makeAndroidViewCode(config),
-        note: "Add qrcode-android-view. The Kotlin section runs inside an Activity.",
+        note: "Add dalma-qr-android-view. The Kotlin section runs inside an Activity.",
       };
     case "compose":
       return {
         language: "Kotlin · Compose",
         code: makeComposeCode(config),
-        note: "Add qrcode-compose to use the Compose adapter.",
+        note: "Add dalma-qr-compose to use the Compose adapter.",
       };
     case "swiftui":
       return {

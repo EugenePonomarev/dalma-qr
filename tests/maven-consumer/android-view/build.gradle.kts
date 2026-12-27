@@ -19,5 +19,5 @@ android {
 kotlin { jvmToolchain(17) }
 
 dependencies {
-    implementation("io.github.eugeneponomarev:qrcode-android-view:" + providers.gradleProperty("qrVersion").get())
+    implementation("io.github.eugeneponomarev:dalma-qr-android-view:" + providers.gradleProperty("qrVersion").get())
 }

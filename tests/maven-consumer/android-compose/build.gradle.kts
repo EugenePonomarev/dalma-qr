@@ -22,5 +22,5 @@ kotlin { jvmToolchain(17) }
 
 dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("io.github.eugeneponomarev:qrcode-compose:" + providers.gradleProperty("qrVersion").get())
+    implementation("io.github.eugeneponomarev:dalma-qr-compose:" + providers.gradleProperty("qrVersion").get())
 }

@@ -1,71 +1,19 @@
 import org.gradle.api.JavaVersion
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 plugins {
-    kotlin("multiplatform")
     id("com.android.library")
+    kotlin("android")
     id("com.vanniktech.maven.publish")
 }
 
-kotlin {
-    explicitApi()
-    androidTarget {
-        publishLibraryVariants("release")
-
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
-    }
-
-    // Lets the QR core and SVG renderer run in local unit tests without an Android device.
-    jvm()
-
-    js {
-        browser()
-    }
-
-    @OptIn(ExperimentalWasmDsl::class)
-    wasmJs {
-        browser()
-    }
-
-    // JitPack builds on Linux, so Apple binaries are exported by the macOS release workflow.
-    if (System.getenv("JITPACK") != "true") {
-        val xcframework = XCFramework("StyledQrKmp")
-
-        listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { target ->
-            target.binaries.framework {
-                baseName = "StyledQrKmp"
-                isStatic = true
-                binaryOption("bundleId", "io.github.eugeneponomarev.styledqr")
-                xcframework.add(this)
-            }
-        }
-    }
-
-    sourceSets {
-        commonTest {
-            kotlin.srcDir(rootProject.file("tests/fixtures/kotlin"))
-
-            dependencies {
-                implementation(kotlin("test"))
-            }
-        }
-
-        androidUnitTest.dependencies {
-            implementation("org.robolectric:robolectric:4.16.1")
-        }
-    }
-}
-
 android {
-    namespace = "io.github.eugeneponomarev.styledqr"
+    namespace = "io.github.eugeneponomarev.styledqr.android"
     compileSdk = 36
 
     testOptions {
+        unitTests.isIncludeAndroidResources = true
         unitTests.all {
             // Robolectric resolves Android runtime jars inside the test JVM, outside Gradle.
             val repoUrl = System.getenv("ROBOLECTRIC_REPO_URL")
@@ -91,10 +39,21 @@ android {
         minSdk = 26
     }
 
-    // Android defaults to Java 8 otherwise, which conflicts with Kotlin JVM 17.
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    sourceSets.named("test") {
+        java.srcDir(layout.buildDirectory.dir("generated/playground-tests"))
+    }
+}
+
+kotlin {
+    explicitApi()
+
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
@@ -108,11 +67,11 @@ mavenPublishing {
         signAllPublications()
     }
 
-    coordinates(artifactId = "qrcode-core")
+    coordinates(artifactId = "dalma-qr-android-view")
 
     pom {
-        name.set("Styled QR KMP Core")
-        description.set("Kotlin Multiplatform QR encoder/decoder with styled SVG, Android Bitmap and iOS UIImage renderers and scanability safety validation.")
+        name.set("Dalma QR Android View")
+        description.set("Styled QR code Android View for XML layouts and imperative code.")
         inceptionYear.set("2026")
         url.set("https://github.com/EugenePonomarev/styled-qr-kmp")
         licenses {
@@ -136,4 +95,11 @@ mavenPublishing {
             developerConnection.set("scm:git:ssh://git@github.com/EugenePonomarev/styled-qr-kmp.git")
         }
     }
+}
+
+dependencies {
+    api(project(":dalma-qr-core"))
+
+    testImplementation(kotlin("test-junit"))
+    testImplementation("org.robolectric:robolectric:4.16.1")
 }

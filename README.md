@@ -88,27 +88,27 @@ Pick the smallest module you need:
 ```kotlin
 dependencies {
     // Android XML layouts and imperative View code:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-android-view:0.5.6")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:0.6.0")
     // Or Jetpack Compose (also brings the Android View adapter):
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-compose:0.5.6")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:0.6.0")
     // Encoder, SVG renderer, and Android Bitmap renderer only:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-core:0.5.6")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:0.6.0")
 }
 ```
 
 **iOS:** every GitHub Release ships `StyledQrKmp.xcframework.zip`; a standalone podspec is
-available at the release tag. **Web:** `npm install styled-qr-kmp-web@0.5.6`.
+available at the release tag. **Web:** `npm install styled-qr-kmp-web@0.6.0`.
 Details and feature list: [docs/installation.md](docs/installation.md).
 
 ## Platforms
 
 | Platform | Module / API | Use it in |
 | --- | --- | --- |
-| Android Views | `qrcode-android-view` / `StyledQrView` | Kotlin/Java code and XML layouts |
-| Android Compose | `qrcode-compose` / `StyledQrCode` | Jetpack Compose |
-| iOS UIKit | `qrcode-core` / `StyledQrImageRenderer` | UIKit code |
+| Android Views | `dalma-qr-android-view` / `StyledQrView` | Kotlin/Java code and XML layouts |
+| Android Compose | `dalma-qr-compose` / `StyledQrCode` | Jetpack Compose |
+| iOS UIKit | `dalma-qr-core` / `StyledQrImageRenderer` | UIKit code |
 | iOS SwiftUI | `examples/ios/StyledQrCodeView.swift` | `UIViewRepresentable` adapter in the app target |
-| Web / JavaScript | `qrcode-web` / `renderStyledQrSvg` | Browser applications bundled as ES modules |
+| Web / JavaScript | `dalma-qr-web` / `renderStyledQrSvg` | Browser applications bundled as ES modules |
 
 The Compose adapter is Android-only. Encoding, matrix decoding and SVG generation also run
 on the JVM and in Node.js.

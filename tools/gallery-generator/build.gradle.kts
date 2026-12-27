@@ -14,7 +14,7 @@ kotlin.sourceSets.named("test") {
 }
 
 dependencies {
-    implementation(project(":qrcode-core"))
+    implementation(project(":dalma-qr-core"))
 
     testImplementation(kotlin("test-junit"))
 }
@@ -119,14 +119,14 @@ tasks.register<JavaExec>("assembleDocsSite") {
     dependsOn(tasks.named("classes"))
     dependsOn(":checkGallery")
     dependsOn(":checkVersionedDocs")
-    dependsOn(":qrcode-web:assembleJsPackage")
+    dependsOn(":dalma-qr-web:assembleJsPackage")
 
     val siteOutputDirectory = rootProject.layout.buildDirectory.dir("docs-site")
     val siteStylesheet = rootProject.layout.projectDirectory.file("docs/site/style.css")
     val playgroundTemplate = rootProject.layout.projectDirectory
         .file("docs/site/playground-preview.html")
     val webPackageDirectory = rootProject.layout.projectDirectory
-        .dir("qrcode-web/build/packages/js")
+        .dir("dalma-qr-web/build/packages/js")
     val siteVersion = providers.gradleProperty("VERSION_NAME").get()
 
     mainClass.set(

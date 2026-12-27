@@ -8,19 +8,19 @@ Use JDK 17 and Gradle 8.13. The repository includes the Gradle Wrapper:
 
 ```bash
 ./gradlew \
-  :qrcode-core:jvmTest \
-  :qrcode-core:testDebugUnitTest \
-  :qrcode-core:jsBrowserTest \
-  :qrcode-web:jsBrowserTest \
-  :qrcode-android-view:testDebugUnitTest \
-  :qrcode-compose:assembleDebug
+  :dalma-qr-core:jvmTest \
+  :dalma-qr-core:testDebugUnitTest \
+  :dalma-qr-core:jsBrowserTest \
+  :dalma-qr-web:jsBrowserTest \
+  :dalma-qr-android-view:testDebugUnitTest \
+  :dalma-qr-compose:assembleDebug
 
 ./gradlew \
-  :qrcode-core:apiCheck \
-  :qrcode-android-view:apiCheck \
-  :qrcode-compose:apiCheck \
-  :qrcode-web:verifyJsNpmPackage \
-  :qrcode-web:packJsPackage
+  :dalma-qr-core:apiCheck \
+  :dalma-qr-android-view:apiCheck \
+  :dalma-qr-compose:apiCheck \
+  :dalma-qr-web:verifyJsNpmPackage \
+  :dalma-qr-web:packJsPackage
 npm --prefix tests/web-typescript test
 ./gradlew checkVersionedDocs
 ```
@@ -45,8 +45,8 @@ On macOS with Xcode and an installed iOS simulator, verify the native API with:
 
 ```bash
 # Use iosX64Test on an Intel Mac.
-./gradlew --no-configuration-cache :qrcode-core:iosSimulatorArm64Test
-./gradlew --no-configuration-cache :qrcode-core:assembleStyledQrKmpReleaseXCFramework
+./gradlew --no-configuration-cache :dalma-qr-core:iosSimulatorArm64Test
+./gradlew --no-configuration-cache :dalma-qr-core:assembleStyledQrKmpReleaseXCFramework
 bash scripts/verify-ios-swift-api.sh
 bash scripts/test-ios-swift-api.sh
 ```
@@ -57,7 +57,7 @@ This package is test infrastructure, not a published Swift Package dependency.
 
 The QR encoder, QR matrix decoder, SVG renderer, Android View, and UIKit renderer have no
 third-party QR-generation or QR-decoding dependency. Gradle and the Kotlin
-Multiplatform/Android plugins are build tools; the optional `qrcode-compose` module adds AndroidX
+Multiplatform/Android plugins are build tools; the optional `dalma-qr-compose` module adds AndroidX
 Compose UI solely to expose a Compose API.
 
 ## Release a new version
@@ -97,8 +97,8 @@ Pushing the tag starts `.github/workflows/release.yml`:
   round trips and parses SVG output. It also checks all three dependency graphs.
   It does not exercise the real token, signing key or Portal validation.
 - Use a new version for each release. Once it is published, test
-  `io.github.eugeneponomarev:qrcode-core:<version>`, `qrcode-android-view`
-  and `qrcode-compose` in an external app with `google()` and `mavenCentral()`.
+  `io.github.eugeneponomarev:dalma-qr-core:<version>`, `dalma-qr-android-view`
+  and `dalma-qr-compose` in an external app with `google()` and `mavenCentral()`.
   Update the installation guide and README template after confirming availability.
 ### Retry one release channel
 
@@ -128,7 +128,7 @@ rebuilds the tagged sources, so fixes to library code require a new tag.
 3. Request the new tag on JitPack and check its build log.
 4. After publishing in Central Portal, check the actual repository before
    updating the README. For example, replace both version placeholders in
-   `https://repo1.maven.org/maven2/io/github/eugeneponomarev/qrcode-core/<version>/qrcode-core-<version>.pom`.
+   `https://repo1.maven.org/maven2/io/github/eugeneponomarev/dalma-qr-core/<version>/dalma-qr-core-<version>.pom`.
    Allow time for replication and verify all three modules in a clean project.
 5. Once dependency resolution succeeds, update the README template, regenerate
    the README, add the Central badge, and update installation, positioning and

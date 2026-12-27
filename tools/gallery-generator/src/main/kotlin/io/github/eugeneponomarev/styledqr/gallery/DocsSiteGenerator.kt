@@ -82,8 +82,8 @@ private val homeStyles = listOf(
 internal val docsWebModules = listOf(
     "kotlin_org_jetbrains_kotlin_kotlin_dom_api_compat.mjs",
     "kotlin-kotlin-stdlib.mjs",
-    "styled-qr-kmp-qrcode-core.mjs",
-    "styled-qr-kmp-qrcode-web.mjs",
+    "dalma-qr-dalma-qr-core.mjs",
+    "dalma-qr-dalma-qr-web.mjs",
 )
 
 private val copiedAssets = listOf(
@@ -167,10 +167,10 @@ private fun safetyStyle(fg: String, zone: Int) =
 internal const val PLAYGROUND_ENTRY = "playground/main.mjs"
 
 private const val LOCAL_PREVIEW_IMPORT =
-    "../../../qrcode-web/build/packages/js/styled-qr-kmp-qrcode-web.mjs"
+    "../../../dalma-qr-web/build/packages/js/dalma-qr-dalma-qr-web.mjs"
 
 internal const val SITE_PLAYGROUND_IMPORT =
-    "../web/styled-qr-kmp-qrcode-web.mjs"
+    "../web/dalma-qr-dalma-qr-web.mjs"
 
 private fun escapeHtml(value: String): String = buildString {
     value.forEach { character ->
@@ -661,20 +661,20 @@ private fun gettingStartedContent(version: String): String = """
 
         <h3 id="android-modules">Choose the Android module<a class="heading-anchor" href="#android-modules" aria-label="Link to this section">#</a></h3>
         <p>Pick the artifact that matches how you render the QR:</p>
-        <p><code>qrcode-core</code> — Encoding + SVG/Bitmap output; bring your own UI.</p>
+        <p><code>dalma-qr-core</code> — Encoding + SVG/Bitmap output; bring your own UI.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-core:${escapeHtml(version)}")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:${escapeHtml(version)}")
 }</code></pre>
-        <p><code>qrcode-android-view</code> — StyledQrView for XML layouts and imperative View code.</p>
+        <p><code>dalma-qr-android-view</code> — StyledQrView for XML layouts and imperative View code.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-android-view:${escapeHtml(version)}")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:${escapeHtml(version)}")
 }</code></pre>
-        <p><code>qrcode-compose</code> — StyledQrCode composable; includes the View adapter and Compose UI.</p>
+        <p><code>dalma-qr-compose</code> — StyledQrCode composable; includes the View adapter and Compose UI.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-compose:${escapeHtml(version)}")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:${escapeHtml(version)}")
 }</code></pre>
 
-        <p>The example below uses qrcode-core.</p>
+        <p>The example below uses dalma-qr-core.</p>
         <a class="text-link" href="playground.html#theme=fintech">Open in QR Builder →</a>
         <p>Encode text, choose a theme and render an SVG:</p>
         <pre data-language="kotlin"><code>import io.github.eugeneponomarev.styledqr.core.QrCodeGenerator

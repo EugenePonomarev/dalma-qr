@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-xcframework_path="${1:-qrcode-core/build/XCFrameworks/release/StyledQrKmp.xcframework}"
+xcframework_path="${1:-dalma-qr-core/build/XCFrameworks/release/StyledQrKmp.xcframework}"
 swift_source="scripts/StyledQrKmpSmoke.swift"
 
 test -f "$swift_source"

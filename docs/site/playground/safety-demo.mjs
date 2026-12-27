@@ -3,7 +3,7 @@
 const root = document.getElementById("contrast-demo");
 if (root) {
   try {
-    const web = await import("../web/styled-qr-kmp-qrcode-web.mjs");
+    const web = await import("../web/dalma-qr-dalma-qr-web.mjs");
     initDemo(web, root);
   } catch { /* keep hidden; static pair remains */ }
 }

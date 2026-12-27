@@ -41,7 +41,7 @@ function writePlaygroundExamples(directory) {
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = fileURLToPath(new URL("./", import.meta.url));
-const assembled = join(root, "qrcode-web/build/packages/js");
+const assembled = join(root, "dalma-qr-web/build/packages/js");
 
 let workspace;
 
@@ -87,7 +87,7 @@ try {
 
   const candidates = process.argv[2]
     ? [resolve(root, process.argv[2])]
-    : archivesIn(join(root, "qrcode-web/build"), expectedName).sort(
+    : archivesIn(join(root, "dalma-qr-web/build"), expectedName).sort(
         (a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs,
       );
 
@@ -95,7 +95,7 @@ try {
 
   if (!archive || !existsSync(archive)) {
     throw new Error(
-      "Run :qrcode-web:packJsPackage first; npm archive was not found",
+      "Run :dalma-qr-web:packJsPackage first; npm archive was not found",
     );
   }
 

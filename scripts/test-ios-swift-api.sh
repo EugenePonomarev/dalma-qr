@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-xcframework_path="${1:-$repo_root/qrcode-core/build/XCFrameworks/release/StyledQrKmp.xcframework}"
+xcframework_path="${1:-$repo_root/dalma-qr-core/build/XCFrameworks/release/StyledQrKmp.xcframework}"
 package_dir="$repo_root/tests/ios-swift"
 output_root="$repo_root/build/ios-swift-tests"
 

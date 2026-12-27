@@ -7,7 +7,7 @@ import { createOptionsAdapter } from "./options.mjs";
 import { styleHash } from "./config-file.mjs";
 import { createChecks } from "./scanability.mjs";
 import { makeAndroidCode } from "./codegen/kotlin.mjs";
-import * as web from "../web/styled-qr-kmp-qrcode-web.mjs";
+import * as web from "../web/dalma-qr-dalma-qr-web.mjs";
 
 const PROJECT_URL = "https://eugeneponomarev.github.io/styled-qr-kmp/";
 const adapter = createOptionsAdapter(web);

@@ -24,7 +24,7 @@ kotlin {
 
     sourceSets {
         jsMain.dependencies {
-            implementation(project(":qrcode-core"))
+            implementation(project(":dalma-qr-core"))
         }
 
         jsTest {
@@ -52,8 +52,8 @@ npmPublish {
         named("js") {
             packageName.set("styled-qr-kmp-web")
             version.set(npmPackageVersion)
-            main.set("styled-qr-kmp-qrcode-web.mjs")
-            types.set("styled-qr-kmp-qrcode-web.d.mts")
+            main.set("dalma-qr-dalma-qr-web.mjs")
+            types.set("dalma-qr-dalma-qr-web.d.mts")
 
             files {
                 from(rootProject.file("LICENSE"))
@@ -108,8 +108,8 @@ tasks.register("verifyJsNpmPackage") {
             "package.json",
             "README.md",
             "LICENSE",
-            "styled-qr-kmp-qrcode-web.mjs",
-            "styled-qr-kmp-qrcode-web.d.mts",
+            "dalma-qr-dalma-qr-web.mjs",
+            "dalma-qr-dalma-qr-web.d.mts",
         )
         val missingFiles = requiredFiles.filterNot {
             packageDirectory.resolve(it).isFile
@@ -140,7 +140,7 @@ tasks.register("verifyJsNpmPackage") {
 
         val declarationsFile =
             packageDirectory.resolve(
-                "styled-qr-kmp-qrcode-web.d.mts",
+                "dalma-qr-dalma-qr-web.d.mts",
             )
 
         val declarations = declarationsFile.readText()

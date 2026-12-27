@@ -88,11 +88,11 @@ Pick the smallest module you need:
 ```kotlin
 dependencies {
     // Android XML layouts and imperative View code:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-android-view:{{VERSION_NAME}}")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:{{VERSION_NAME}}")
     // Or Jetpack Compose (also brings the Android View adapter):
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-compose:{{VERSION_NAME}}")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:{{VERSION_NAME}}")
     // Encoder, SVG renderer, and Android Bitmap renderer only:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:qrcode-core:{{VERSION_NAME}}")
+    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:{{VERSION_NAME}}")
 }
 ```
 
@@ -104,11 +104,11 @@ Details and feature list: [docs/installation.md](docs/installation.md).
 
 | Platform | Module / API | Use it in |
 | --- | --- | --- |
-| Android Views | `qrcode-android-view` / `StyledQrView` | Kotlin/Java code and XML layouts |
-| Android Compose | `qrcode-compose` / `StyledQrCode` | Jetpack Compose |
-| iOS UIKit | `qrcode-core` / `StyledQrImageRenderer` | UIKit code |
+| Android Views | `dalma-qr-android-view` / `StyledQrView` | Kotlin/Java code and XML layouts |
+| Android Compose | `dalma-qr-compose` / `StyledQrCode` | Jetpack Compose |
+| iOS UIKit | `dalma-qr-core` / `StyledQrImageRenderer` | UIKit code |
 | iOS SwiftUI | `examples/ios/StyledQrCodeView.swift` | `UIViewRepresentable` adapter in the app target |
-| Web / JavaScript | `qrcode-web` / `renderStyledQrSvg` | Browser applications bundled as ES modules |
+| Web / JavaScript | `dalma-qr-web` / `renderStyledQrSvg` | Browser applications bundled as ES modules |
 
 The Compose adapter is Android-only. Encoding, matrix decoding and SVG generation also run
 on the JVM and in Node.js.

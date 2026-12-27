@@ -26,7 +26,7 @@ const options = new StyledQrOptions();
 options.themeId = "fintech";
 options.errorCorrection = "H";
 
-const result = renderStyledQrSvg("https://eugeneponomarev.github.io/styled-qr-kmp/", options);
+const result = renderStyledQrSvg("https://eugeneponomarev.github.io/dalma-qr/", options);
 const image = document.querySelector<HTMLImageElement>("#qr");
 
 if (image == null) {
@@ -79,9 +79,9 @@ options.foregroundGradient = new StyledQrGradientOptions(
 options.finderOuterShape = "circle";
 options.finderCenterColorHex = "#0F4C5C";
 
-const scalable = renderStyledQrSvg("https://eugeneponomarev.github.io/styled-qr-kmp/", options);
+const scalable = renderStyledQrSvg("https://eugeneponomarev.github.io/dalma-qr/", options);
 const sized = renderStyledQrSvgForExport(
-  "https://eugeneponomarev.github.io/styled-qr-kmp/",
+  "https://eugeneponomarev.github.io/dalma-qr/",
   new StyledQrExportOptions(300, "integer-modules"),
   options,
 );

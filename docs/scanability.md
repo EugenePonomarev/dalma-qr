@@ -36,7 +36,7 @@ import io.github.eugeneponomarev.dalmaqr.render.QrRasterRenderOptions
 import io.github.eugeneponomarev.dalmaqr.render.QrStyle
 import io.github.eugeneponomarev.dalmaqr.render.analyzeScanability
 
-val code = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/styled-qr-kmp/")
+val code = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/dalma-qr/")
 val style = QrStyle()
 val report = code.analyzeScanability(
     style = style,
@@ -60,7 +60,7 @@ constructing a style must be handled before calling it.
 import DalmaQR
 
 let code = QrCodeGenerator.shared.encodeText(
-    text: "https://eugeneponomarev.github.io/styled-qr-kmp/", errorCorrection: .h, minVersion: 1, maxVersion: 40
+    text: "https://eugeneponomarev.github.io/dalma-qr/", errorCorrection: .h, minVersion: 1, maxVersion: 40
 )
 let style = QrStyleConfiguration()
 let output = QrRasterRenderOptions(sizePx: 300, sizeMode: .integermodules)
@@ -96,7 +96,7 @@ import {
 const options = new StyledQrScanabilityOptions();
 options.output = new StyledQrExportOptions(300, "fit");
 options.logoIsRendered = false;
-const result = analyzeStyledQrScanability("https://eugeneponomarev.github.io/styled-qr-kmp/", options);
+const result = analyzeStyledQrScanability("https://eugeneponomarev.github.io/dalma-qr/", options);
 
 if (result.error != null) {
   console.error(result.error.code, result.error.message);

@@ -54,7 +54,7 @@ hero.save("docs/assets/hero.png", optimize=True)
 
 sp = Image.new("RGB", (1280, 640), "white")
 d = ImageDraw.Draw(sp)
-d.text((64, 78), "styled-qr-kmp", font=font(68, True), fill="#0f172a")
+d.text((64, 78), "Dalma QR", font=font(68, True), fill="#0f172a")
 d.text((64, 182), "Styled QR codes with a", font=font(36), fill="#1f2937")
 d.text((64, 230), "scanability contract.", font=font(36), fill="#1f2937")
 for i, line in enumerate(["\u2713 Validated gradients",
@@ -88,4 +88,4 @@ Settings → General → Description (one line):
 > against the Reed–Solomon budget, equivalent output on Android, iOS and Web. No ZXing, no
 > Google Play services.
 
-Website field: `https://eugeneponomarev.github.io/styled-qr-kmp/`.
+Website field: `https://eugeneponomarev.github.io/dalma-qr/`.

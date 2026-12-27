@@ -227,7 +227,7 @@ class DocsSiteCheckTest {
     @Test
     fun versionNoteWithReleaseLinkPasses() {
         val html = validDocsPage +
-            """<p class="version-note">Version <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases/tag/v1.2.3"><code>1.2.3</code></a></p>"""
+            """<p class="version-note">Version <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/v1.2.3"><code>1.2.3</code></a></p>"""
         assertTrue(docsUxViolations("page.html", html).isEmpty())
     }
 
@@ -263,12 +263,12 @@ class DocsSiteCheckTest {
     }
 
     private val validGettingStarted = """
-        <p class="version-note">Version <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases/tag/0.5.5">0.5.5</a>.</p>
-        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:0.5.5")</code></pre>
-        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:0.5.5")</code></pre>
-        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:0.5.5")</code></pre>
+        <p class="version-note">Version <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/0.5.5">0.5.5</a>.</p>
+        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-core:0.5.5")</code></pre>
+        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:0.5.5")</code></pre>
+        <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:0.5.5")</code></pre>
         <details><summary>Install with CocoaPods</summary>
-        <pre data-language="ruby"><code>pod "DalmaQR", :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/0.5.5/DalmaQR.podspec"</code></pre>
+        <pre data-language="ruby"><code>pod "DalmaQR", :podspec => "https://raw.githubusercontent.com/EugenePonomarev/dalma-qr/0.5.5/DalmaQR.podspec"</code></pre>
         </details>
     """.trimIndent()
 

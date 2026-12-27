@@ -13,7 +13,7 @@ function initDemo(web, root) {
   const slider = root.querySelector("#demo-fg");
   const img = root.querySelector("#demo-qr");
   const verdict = root.querySelector("#demo-verdict");
-  const content = "https://eugeneponomarev.github.io/styled-qr-kmp/";
+  const content = "https://eugeneponomarev.github.io/dalma-qr/";
   const gray = v => { const h = Math.round(v * 255 / 100).toString(16).padStart(2, "0"); return "#" + h + h + h; };
   function update() {
     const fg = gray(Number(slider.value));

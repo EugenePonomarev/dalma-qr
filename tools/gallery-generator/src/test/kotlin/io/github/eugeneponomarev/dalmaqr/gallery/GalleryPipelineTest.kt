@@ -59,7 +59,7 @@ class GalleryPipelineTest {
             val decoded = QrCodeDecoder.decode(rendered.qrCode.copyModules())
 
             assertEquals(
-                "https://eugeneponomarev.github.io/styled-qr-kmp/",
+                "https://eugeneponomarev.github.io/dalma-qr/",
                 decoded.utf8TextOrNull(),
                 rendered.recipe.id,
             )

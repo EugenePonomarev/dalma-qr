@@ -8,12 +8,12 @@ Add the Android View module, then create `StyledQrView` exactly as any other And
 
 ```kotlin
 dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:<version>")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:<version>")
 }
 
 val qrView = StyledQrView(context).apply {
     setQrCode(
-        content = "https://eugeneponomarev.github.io/styled-qr-kmp/",
+        content = "https://eugeneponomarev.github.io/dalma-qr/",
         errorCorrection = QrErrorCorrectionLevel.H,
         style = QrStyle(
             foreground = QrColor.fromHex("#14532D"),
@@ -34,7 +34,7 @@ drawable resource. Its logo area is still validated by the shared renderer.
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="240dp"
     android:layout_height="240dp"
-    app:qrContent="https://eugeneponomarev.github.io/styled-qr-kmp/"
+    app:qrContent="https://eugeneponomarev.github.io/dalma-qr/"
     app:qrErrorCorrection="h"
     app:qrForegroundColor="#14532D"
     app:qrModuleShape="circle"
@@ -50,7 +50,7 @@ A safe foreground gradient can also be configured directly from XML:
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="240dp"
     android:layout_height="240dp"
-    app:qrContent="https://eugeneponomarev.github.io/styled-qr-kmp/"
+    app:qrContent="https://eugeneponomarev.github.io/dalma-qr/"
     app:qrGradientStartColor="#075985"
     app:qrGradientEndColor="#6D28D9"
     app:qrGradientStartX="0.0"
@@ -83,11 +83,11 @@ imperative code.
 
 ```kotlin
 dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:<version>")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:<version>")
 }
 
 StyledQrCode(
-    content = "https://eugeneponomarev.github.io/styled-qr-kmp/",
+    content = "https://eugeneponomarev.github.io/dalma-qr/",
     modifier = Modifier.size(240.dp),
     style = QrStyle(
         foreground = QrColor.fromHex("#143A5A"),
@@ -107,7 +107,7 @@ The XML adapter also supports an independent logo background, shape and radius:
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="240dp"
     android:layout_height="240dp"
-    app:qrContent="https://eugeneponomarev.github.io/styled-qr-kmp/"
+    app:qrContent="https://eugeneponomarev.github.io/dalma-qr/"
     app:qrErrorCorrection="h"
     app:qrBackgroundColor="#FFF0CC"
     app:qrLogo="@drawable/logo"

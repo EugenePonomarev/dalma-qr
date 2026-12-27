@@ -137,7 +137,7 @@ rebuilds the tagged sources, so fixes to library code require a new tag.
 ### Other channels
 
 Automatic npm publication requires a Trusted Publisher configured for
-`EugenePonomarev/styled-qr-kmp`, workflow `release.yml`,
+`EugenePonomarev/dalma-qr`, workflow `release.yml`,
 with direct `npm publish` allowed.
 
 JitPack builds the Android/JVM artifacts from the same public tag

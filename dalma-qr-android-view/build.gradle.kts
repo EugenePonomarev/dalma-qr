@@ -73,7 +73,7 @@ mavenPublishing {
         name.set("Dalma QR Android View")
         description.set("Styled QR code Android View for XML layouts and imperative code.")
         inceptionYear.set("2026")
-        url.set("https://github.com/EugenePonomarev/styled-qr-kmp")
+        url.set("https://github.com/EugenePonomarev/dalma-qr")
         licenses {
             license {
                 name.set("MIT License")
@@ -90,9 +90,9 @@ mavenPublishing {
             }
         }
         scm {
-            url.set("https://github.com/EugenePonomarev/styled-qr-kmp")
-            connection.set("scm:git:git://github.com/EugenePonomarev/styled-qr-kmp.git")
-            developerConnection.set("scm:git:ssh://git@github.com/EugenePonomarev/styled-qr-kmp.git")
+            url.set("https://github.com/EugenePonomarev/dalma-qr")
+            connection.set("scm:git:git://github.com/EugenePonomarev/dalma-qr.git")
+            developerConnection.set("scm:git:ssh://git@github.com/EugenePonomarev/dalma-qr.git")
         }
     }
 }

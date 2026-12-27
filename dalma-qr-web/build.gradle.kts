@@ -65,7 +65,7 @@ npmPublish {
                 description =
                     "Create distinctive, scannable QR codes with custom shapes, gradients, logos, SVG and PNG export. Zero dependencies."
                 license = "MIT"
-                homepage = "https://github.com/EugenePonomarev/styled-qr-kmp"
+                homepage = "https://github.com/EugenePonomarev/dalma-qr"
                 keywords = listOf(
                     "qr",
                     "qrcode",
@@ -84,7 +84,7 @@ npmPublish {
                 )
                 repository {
                     type = "git"
-                    url = "git+https://github.com/EugenePonomarev/styled-qr-kmp.git"
+                    url = "git+https://github.com/EugenePonomarev/dalma-qr.git"
                 }
             }
         }

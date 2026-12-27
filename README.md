@@ -7,11 +7,11 @@
 # Styled QR KMP
 
 <p align="center">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/EugenePonomarev/styled-qr-kmp"></a>
-  <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases"><img alt="Release tag" src="https://img.shields.io/github/v/tag/EugenePonomarev/styled-qr-kmp?label=release"></a>
-  <a href="https://jitpack.io/#EugenePonomarev/styled-qr-kmp"><img alt="JitPack" src="https://jitpack.io/v/EugenePonomarev/styled-qr-kmp.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/EugenePonomarev/dalma-qr"></a>
+  <a href="https://github.com/EugenePonomarev/dalma-qr/releases"><img alt="Release tag" src="https://img.shields.io/github/v/tag/EugenePonomarev/dalma-qr?label=release"></a>
+  <a href="https://jitpack.io/#EugenePonomarev/dalma-qr"><img alt="JitPack" src="https://jitpack.io/v/EugenePonomarev/dalma-qr.svg"></a>
   <a href="https://www.npmjs.com/package/dalma-qr"><img alt="npm" src="https://img.shields.io/npm/v/dalma-qr"></a>
-  <a href="https://github.com/EugenePonomarev/styled-qr-kmp/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/EugenePonomarev/styled-qr-kmp/actions/workflows/verify.yml/badge.svg"></a>
+  <a href="https://github.com/EugenePonomarev/dalma-qr/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/EugenePonomarev/dalma-qr/actions/workflows/verify.yml/badge.svg"></a>
 </p>
 
 **Styled QR codes with a scanability contract:** validated gradients, logo placement
@@ -23,13 +23,13 @@ import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
 import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer
 import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 
-val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/styled-qr-kmp/")
+val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/dalma-qr/")
 val style = QrThemes.Fintech.createStyle()
 val svg = SvgQrRenderer.render(qrCode, style)
 ```
 
-**[QR Builder](https://eugeneponomarev.github.io/styled-qr-kmp/playground.html)** ·
-**[Documentation](https://eugeneponomarev.github.io/styled-qr-kmp/)** ·
+**[QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html)** ·
+**[Documentation](https://eugeneponomarev.github.io/dalma-qr/)** ·
 [Positioning](docs/positioning.md) · [Comparison](docs/comparison.md) · [Gallery](docs/gallery.md)
 
 ## Why Styled QR KMP
@@ -88,11 +88,11 @@ Pick the smallest module you need:
 ```kotlin
 dependencies {
     // Android XML layouts and imperative View code:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:0.6.0")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:0.6.0")
     // Or Jetpack Compose (also brings the Android View adapter):
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:0.6.0")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:0.6.0")
     // Encoder, SVG renderer, and Android Bitmap renderer only:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:0.6.0")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-core:0.6.0")
 }
 ```
 
@@ -152,8 +152,8 @@ headroom for the logo. → [docs/scanability.md](docs/scanability.md)
 | Build, tests, fixtures and release process | [docs/development.md](docs/development.md) |
 | Hero / social preview assets | [docs/assets/README.md](docs/assets/README.md) |
 
-Live tools: [QR Builder](https://eugeneponomarev.github.io/styled-qr-kmp/playground.html) ·
-[documentation site](https://eugeneponomarev.github.io/styled-qr-kmp/).
+Live tools: [QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html) ·
+[documentation site](https://eugeneponomarev.github.io/dalma-qr/).
 
 ## Build
 

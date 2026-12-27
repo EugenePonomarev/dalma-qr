@@ -30,14 +30,14 @@ function platformExample(platform, config) {
       return {
         language: "TypeScript",
         code: makeWebCode(config, { typed: true }),
-        note: "Install styled-qr-kmp-web. Compile as an ES module with DOM types and run in a browser.",
+        note: "Install dalma-qr. Compile as an ES module with DOM types and run in a browser.",
       };
     case "web":
       return {
         language: "JavaScript",
         code: makeWebCode(config),
-        note: config.output.format === "png" ? "Install styled-qr-kmp-web and run in a browser ES module with Canvas support."
-          : "Install styled-qr-kmp-web to use this example.",
+        note: config.output.format === "png" ? "Install dalma-qr and run in a browser ES module with Canvas support."
+          : "Install dalma-qr to use this example.",
       };
     case "android":
       return {

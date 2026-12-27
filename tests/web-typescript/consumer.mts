@@ -17,7 +17,7 @@ import {
   renderStyledQrSvg,
   renderStyledQrSvgForExport,
   renderStyledQrPng,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 import type {
   StyledQrMatrix,
@@ -25,7 +25,7 @@ import type {
   StyledQrSvgResult,
   StyledQrPngResult,
   StyledQrWebError,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 function check(
   condition: unknown,

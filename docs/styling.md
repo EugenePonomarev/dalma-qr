@@ -32,7 +32,7 @@ import {
   getStyledQrThemeIds,
   generateThemedQrSvg,
   generateThemedQrSvgWithLogo,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const themes = getStyledQrThemeIds();
 const svg = generateThemedQrSvg("https://eugeneponomarev.github.io/styled-qr-kmp/", "fintech");
@@ -115,7 +115,7 @@ Web consumers can use the separate export without changing existing calls to
 import {
   StyledQrLinearGradientOptions,
   generateStyledQrSvgWithLinearGradient,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const options = new StyledQrLinearGradientOptions(
   "#075985",

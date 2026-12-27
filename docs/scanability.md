@@ -91,7 +91,7 @@ import {
   analyzeStyledQrScanability,
   StyledQrExportOptions,
   StyledQrScanabilityOptions,
-} from "styled-qr-kmp-web";
+} from "dalma-qr";
 
 const options = new StyledQrScanabilityOptions();
 options.output = new StyledQrExportOptions(300, "fit");

@@ -1042,6 +1042,40 @@ internal fun buildDocsSite(
         ),
     )
 
+    // Validate every input before replacing the generated output tree.
+    val assetSources = copiedAssets.map { asset ->
+        playgroundTemplate.resolveSibling(asset).also { source ->
+            require(Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) { "Missing asset: $asset" }
+        }
+    }
+    val inputs = listOf(gallery, webPackage, stylesheet, playgroundTemplate, entry) + assetSources
+    // Resolve existing ancestors as well, so aliases cannot bypass the overlap check.
+    fun resolved(path: Path): Path {
+        val absolute = path.toAbsolutePath().normalize()
+        return if (Files.exists(absolute, LinkOption.NOFOLLOW_LINKS)) absolute.toRealPath()
+        else resolved(requireNotNull(absolute.parent)).resolve(absolute.fileName)
+    }
+    val realOutput = resolved(output)
+    inputs.forEach { input ->
+        val realInput = resolved(input)
+        require(!realOutput.startsWith(realInput) && !realInput.startsWith(realOutput)) {
+            "Site output must not overlap input: $input"
+        }
+    }
+    if (Files.exists(output, LinkOption.NOFOLLOW_LINKS)) {
+        require(Files.isDirectory(output, LinkOption.NOFOLLOW_LINKS)) {
+            "Site output must be a directory, not a file or symbolic link: $output"
+        }
+        val existing = Files.walk(output).use { it.toList() }
+        existing.forEach { path ->
+            require(Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS) ||
+                    Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
+                "Unexpected site output entry: $path"
+            }
+        }
+        existing.sortedByDescending { it.nameCount }.forEach { Files.delete(it) }
+    }
+
     val galleryOutput = output.resolve("gallery")
     Files.createDirectories(galleryOutput)
 

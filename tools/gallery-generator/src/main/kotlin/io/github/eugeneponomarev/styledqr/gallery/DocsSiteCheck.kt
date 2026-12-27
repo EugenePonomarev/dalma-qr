@@ -26,6 +26,17 @@ private val ID_ATTRIBUTE = Regex(
 
 private val UNRESOLVED_PLACEHOLDER = Regex("\\{\\{[^{}]+}}")
 
+internal fun expectedDocsSiteFiles(): Set<String> = buildSet {
+    addAll(SITE_PAGES)
+    add("style.css")
+    add(PLAYGROUND_ENTRY)
+    addAll(playgroundAssets)
+    addAll(safetyAssets)
+    docsWebModules.forEach { add("web/$it") }
+    add("gallery/manifest.json")
+    GalleryCatalog.recipes.forEach { add("gallery/${it.fileName}") }
+}
+
 internal fun checkDocsSite(siteDirectory: Path) {
     val root = siteDirectory.toAbsolutePath().normalize()
 
@@ -33,16 +44,7 @@ internal fun checkDocsSite(siteDirectory: Path) {
         "Site directory does not exist: $root"
     }
 
-    val expectedFiles = (
-            SITE_PAGES +
-                    "style.css" +
-                    PLAYGROUND_ENTRY +
-                    playgroundAssets +
-                    safetyAssets +
-                    docsWebModules.map { "web/$it" } +
-                    "gallery/manifest.json" +
-                    GalleryCatalog.recipes.map { "gallery/${it.fileName}" }
-            ).toSet()
+    val expectedFiles = expectedDocsSiteFiles()
 
     val actualFiles = Files.walk(root).use { paths ->
         paths

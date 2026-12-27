@@ -35,11 +35,11 @@ import {
 } from "dalma-qr";
 
 const themes = getStyledQrThemeIds();
-const svg = generateThemedQrSvg("https://eugeneponomarev.github.io/styled-qr-kmp/", "fintech");
+const svg = generateThemedQrSvg("https://eugeneponomarev.github.io/dalma-qr/", "fintech");
 
 // logoDataUri contains a complete base64 PNG, JPEG, or WebP data URI.
 const svgWithLogo = generateThemedQrSvgWithLogo(
-  "https://eugeneponomarev.github.io/styled-qr-kmp/",
+  "https://eugeneponomarev.github.io/dalma-qr/",
   "fintech",
   logoDataUri,
 );
@@ -65,7 +65,7 @@ the bottom right, excluding the quiet zone. The background, quiet zone, finder
 middle rings, and logo background remain solid.
 
 ```kotlin
-val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/styled-qr-kmp/")
+val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/dalma-qr/")
 
 val style = QrStyle(
     background = QrColor.White,
@@ -132,7 +132,7 @@ options.moduleScale = 0.90;
 options.errorCorrection = "H";
 
 const svg = generateStyledQrSvgWithLinearGradient(
-  "https://eugeneponomarev.github.io/styled-qr-kmp/",
+  "https://eugeneponomarev.github.io/dalma-qr/",
   options,
 );
 ```

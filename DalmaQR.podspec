@@ -6,14 +6,14 @@ Pod::Spec.new do |spec|
 Dalma QR creates QR codes without ZXing or another QR-generation library.
 The prebuilt framework includes the shared encoder and UIKit image renderer.
   DESC
-  spec.homepage              = "https://github.com/EugenePonomarev/styled-qr-kmp"
+  spec.homepage              = "https://github.com/EugenePonomarev/dalma-qr"
   spec.license               = { :type => "MIT", :file => "LICENSE" }
   spec.author                = { "Evgenii Ponomarev" => "eugeneponomarevdev@gmail.com" }
   spec.platform              = :ios, "13.0"
   spec.swift_version         = "5.0"
   spec.static_framework      = true
   spec.source                = {
-    :http => "https://github.com/EugenePonomarev/styled-qr-kmp/releases/download/#{spec.version}/DalmaQR.xcframework.zip"
+    :http => "https://github.com/EugenePonomarev/dalma-qr/releases/download/#{spec.version}/DalmaQR.xcframework.zip"
   }
   spec.vendored_frameworks   = "DalmaQR.xcframework"
 end

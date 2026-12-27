@@ -27,13 +27,13 @@ Then choose the smallest module that provides the UI you need:
 ```kotlin
 dependencies {
     // Android XML layouts and imperative View code:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:<version>")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:<version>")
 
     // Or Jetpack Compose (also brings the Android View adapter):
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:<version>")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:<version>")
 
     // Encoder, SVG renderer, and Android Bitmap renderer only:
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:<version>")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-core:<version>")
 }
 ```
 
@@ -81,7 +81,7 @@ For CocoaPods without a private token, reference the standalone podspec at the p
 
 ```ruby
 pod "DalmaQR",
-    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/TAG/DalmaQR.podspec"
+    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/dalma-qr/TAG/DalmaQR.podspec"
 ```
 
 The standalone podspec downloads the matching XCFramework from that GitHub Release. Do not use
@@ -124,7 +124,7 @@ renderers. Choose the platform layer that matches the host application:
 
 ```kotlin
 val qrCode = QrCodeGenerator.encodeText(
-    text = "https://eugeneponomarev.github.io/styled-qr-kmp/",
+    text = "https://eugeneponomarev.github.io/dalma-qr/",
     errorCorrection = QrErrorCorrectionLevel.H,
 )
 

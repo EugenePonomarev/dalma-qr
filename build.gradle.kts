@@ -19,13 +19,13 @@ apiValidation {
     ignoredProjects.add("gallery-generator")
 }
 
-// JitPack publishes under com.github.EugenePonomarev.styled-qr-kmp;
+// JitPack publishes under com.github.EugenePonomarev.dalma-qr;
 // Maven Central uses the verified io.github.eugeneponomarev namespace.
 val isJitPackBuild = System.getenv("JITPACK") == "true"
 
 val libraryGroup = if (isJitPackBuild) {
     providers.gradleProperty("POM_GROUP_ID")
-        .orElse("com.github.EugenePonomarev.styled-qr-kmp")
+        .orElse("com.github.EugenePonomarev.dalma-qr")
         .get()
 } else {
     "io.github.eugeneponomarev"

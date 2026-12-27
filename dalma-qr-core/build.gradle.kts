@@ -114,7 +114,7 @@ mavenPublishing {
         name.set("Dalma QR Core")
         description.set("Kotlin Multiplatform QR encoder/decoder with styled SVG, Android Bitmap and iOS UIImage renderers and scanability safety validation.")
         inceptionYear.set("2026")
-        url.set("https://github.com/EugenePonomarev/styled-qr-kmp")
+        url.set("https://github.com/EugenePonomarev/dalma-qr")
         licenses {
             license {
                 name.set("MIT License")
@@ -131,9 +131,9 @@ mavenPublishing {
             }
         }
         scm {
-            url.set("https://github.com/EugenePonomarev/styled-qr-kmp")
-            connection.set("scm:git:git://github.com/EugenePonomarev/styled-qr-kmp.git")
-            developerConnection.set("scm:git:ssh://git@github.com/EugenePonomarev/styled-qr-kmp.git")
+            url.set("https://github.com/EugenePonomarev/dalma-qr")
+            connection.set("scm:git:git://github.com/EugenePonomarev/dalma-qr.git")
+            developerConnection.set("scm:git:ssh://git@github.com/EugenePonomarev/dalma-qr.git")
         }
     }
 }

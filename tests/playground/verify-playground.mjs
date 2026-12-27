@@ -139,7 +139,7 @@ for (const platform of platforms) {
 const logoBytes = await readFile("build/docs-site/playground/logo.png");
 const dataUri = "data:image/png;base64," + logoBytes.toString("base64");
 const logo = { dataUri, sizeFraction: 0.16, paddingFraction: 0.02, backgroundShape: "rounded-square" };
-const stamped = createConfig({ ...base, gradient, logo, content: "https://eugeneponomarev.github.io/styled-qr-kmp/" });
+const stamped = createConfig({ ...base, gradient, logo, content: "https://eugeneponomarev.github.io/dalma-qr/" });
 assert.equal(adapter.scanability(stamped).logoIsRendered, true);
 assert.equal(adapter.scanability(inherited).logoIsRendered, false);
 assert.equal(withOutput(stamped, 512).logo, stamped.logo);
@@ -275,7 +275,7 @@ console.log("Finder layers, inheritance and Web rendering: PASS");
 // This URL produces a matrix with an alignment pattern. Small payloads may
 // have no alignment marker, making two of the explicit modes look identical.
 const patternInput = {
-  ...base, content: "https://eugeneponomarev.github.io/styled-qr-kmp/",
+  ...base, content: "https://eugeneponomarev.github.io/dalma-qr/",
   shape: "circle", moduleScale: 0.55,
 };
 const patternModes = ["match-data-modules", "preserve-finders-and-alignment", "preserve-all"];
@@ -644,7 +644,7 @@ assert.deepEqual(surfaces.map(match => match[1]), ["lavender", "white", "dark", 
 assert.deepEqual(surfaces.filter(match => match[2]).map(match => match[1]), ["lavender"]);
 
 const initialContent = html.match(/<textarea id="content">([^<]*)<\/textarea>/)?.[1];
-assert.equal(initialContent, "https://eugeneponomarev.github.io/styled-qr-kmp/");
+assert.equal(initialContent, "https://eugeneponomarev.github.io/dalma-qr/");
 
 const elements = {
   content: element({ value: initialContent }),
@@ -1561,7 +1561,7 @@ console.log("Generated Swift fixture: PASS");
   for (const needle of ["../web/dalma-qr-dalma-qr-web.mjs", "renderStyledQrSvg", "analyzeStyledQrScanability", "LOW_CONTRAST", "contrast-demo"]) {
     assert.ok(demoSrc.includes(needle), "safety-demo.mjs missing " + needle);
   }
-  const url = "https://eugeneponomarev.github.io/styled-qr-kmp/";
+  const url = "https://eugeneponomarev.github.io/dalma-qr/";
   const a = new StyledQrScanabilityOptions();
   a.style.themeId = "minimal"; a.style.backgroundHex = "#ffffff";
   a.output = new StyledQrExportOptions(220, "integer-modules");

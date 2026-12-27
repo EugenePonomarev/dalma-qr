@@ -12,7 +12,7 @@ of `UIImageView` a usable Swift type, so the iOS public API is the Swift-importa
 
 ```swift
 let renderer = StyledQrImageRenderer()
-renderer.content = "https://eugeneponomarev.github.io/styled-qr-kmp/"
+renderer.content = "https://eugeneponomarev.github.io/dalma-qr/"
 imageView.image = renderer.render(sizePoints: 240, scale: 0)
 ```
 
@@ -24,7 +24,7 @@ For a reusable native `UIImageView` and a SwiftUI `UIViewRepresentable`, add the
 `examples/ios/StyledQrCodeView.swift` file to the iOS app target, then use:
 
 ```swift
-StyledQrCodeView(content: "https://eugeneponomarev.github.io/styled-qr-kmp/")
+StyledQrCodeView(content: "https://eugeneponomarev.github.io/dalma-qr/")
     .frame(width: 240, height: 240)
 ```
 
@@ -48,7 +48,7 @@ options.moduleShape = .roundedsquare
 options.moduleScale = 0.92
 
 let result = renderer.renderWithOptions(
-    content: "https://eugeneponomarev.github.io/styled-qr-kmp/",
+    content: "https://eugeneponomarev.github.io/dalma-qr/",
     options: options,
     sizePoints: 240.0,
     errorCorrection: .h,
@@ -90,7 +90,7 @@ The SwiftUI adapter accepts the same configuration:
 
 ```swift
 StyledQrCodeView(
-    content: "https://eugeneponomarev.github.io/styled-qr-kmp/",
+    content: "https://eugeneponomarev.github.io/dalma-qr/",
     configuration: options
 )
 .frame(width: 240, height: 240)

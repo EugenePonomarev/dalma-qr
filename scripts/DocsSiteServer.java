@@ -9,7 +9,7 @@ import java.util.Map;
 
 /** Local preview of the Gradle-built site using the JDK source-file launcher. */
 class DocsSiteServer {
-    private static final String BASE = "/styled-qr-kmp/";
+    private static final String BASE = "/dalma-qr/";
     private static final Map<String, String> TYPES = Map.of(
         "html", "text/html; charset=utf-8",
         "css", "text/css; charset=utf-8",
@@ -59,7 +59,7 @@ class DocsSiteServer {
                 return;
             }
             String path = exchange.getRequestURI().getPath();
-            if (path.equals("/") || path.equals("/styled-qr-kmp")) {
+            if (path.equals("/") || path.equals("/dalma-qr")) {
                 headers.set("Location", BASE);
                 exchange.sendResponseHeaders(302, -1);
                 return;

@@ -117,7 +117,7 @@ jobs:
 
       - name: Validate standalone CocoaPods specification
         run: |
-          podspec_url="https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/${RELEASE_TAG}/DalmaQR.podspec"
+          podspec_url="https://raw.githubusercontent.com/EugenePonomarev/dalma-qr/${RELEASE_TAG}/DalmaQR.podspec"
           curl --fail --location --silent --show-error "$podspec_url" --output /tmp/DalmaQR.podspec
           pod ipc spec /tmp/DalmaQR.podspec > /dev/null
 

@@ -9,7 +9,7 @@ import { createChecks } from "./scanability.mjs";
 import { makeAndroidCode } from "./codegen/kotlin.mjs";
 import * as web from "../web/dalma-qr-dalma-qr-web.mjs";
 
-const PROJECT_URL = "https://eugeneponomarev.github.io/styled-qr-kmp/";
+const PROJECT_URL = "https://eugeneponomarev.github.io/dalma-qr/";
 const adapter = createOptionsAdapter(web);
 const SHAPE = { Square: "square", RoundedSquare: "rounded-square", Circle: "circle", Diamond: "diamond" };
 const PATTERN = { MatchDataModules: "match-data-modules", PreserveAll: "preserve-all", PreserveFindersAndAlignment: "preserve-finders-and-alignment" };
@@ -431,7 +431,16 @@ export function initGallery(document) {
   dialog?.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
   fetch("gallery/manifest.json").then(r => { if (!r.ok) throw new Error("manifest"); return r.json(); })
-    .then(data => { for (const c of data.cases) cases.set(c.id, c); buildChips(); buildTiles(); specCache.clear(); if (specSheet) renderSpecimen(); })
+    .then(data => {
+      for (const c of data.cases) cases.set(c.id, c);
+      const versions = data.cases.map(c => c.encoding.actualVersion);
+      const range = get("gallery-versions");
+      if (range && versions.length) {
+        range.textContent = `v${Math.min(...versions)}–${Math.max(...versions)}`;
+      }
+      buildChips(); buildTiles(); specCache.clear();
+      if (specSheet) renderSpecimen();
+    })
     .catch(() => { get("count").textContent = "Examples load from gallery/manifest.json"; observeReveals(); });
   observeReveals();
 }

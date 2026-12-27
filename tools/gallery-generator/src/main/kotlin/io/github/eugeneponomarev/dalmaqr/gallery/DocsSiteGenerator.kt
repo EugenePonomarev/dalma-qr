@@ -230,7 +230,7 @@ private fun sitePage(
               <button type="button" id="appearance" class="icon-button" aria-label="Dark mode" aria-pressed="false" data-tip="Dark mode">
                 <svg class="dalma-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
               </button>
-              <a class="github" href="https://github.com/EugenePonomarev/styled-qr-kmp">GitHub</a>
+              <a class="github" href="https://github.com/EugenePonomarev/dalma-qr">GitHub</a>
             </div>
           </header>
           <main>
@@ -262,7 +262,7 @@ private fun defaultFooter(): String = """
               <a href="playground.html">QR Builder</a>
               <a href="getting-started.html">Documentation</a>
               <a href="safety.html">Safety</a>
-              <a href="https://github.com/EugenePonomarev/styled-qr-kmp">GitHub ↗</a>
+              <a href="https://github.com/EugenePonomarev/dalma-qr">GitHub ↗</a>
             </footer>
 """.trimIndent()
 
@@ -271,17 +271,17 @@ private fun homeFooter(version: String): String = """
       <div>
         <a class="brand" href="index.html"><img class="brand-light" src="brand/logo-light.png" alt="" width="34" height="34"><img class="brand-dark" src="brand/logo-dark.png" alt="" width="34" height="34">Dalma QR</a>
         <span>Every spot in its place.</span>
-        <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases">Version ${escapeHtml(version)}</a>
+        <a href="https://github.com/EugenePonomarev/dalma-qr/releases">Version ${escapeHtml(version)}</a>
       </div>
       <div><b>Explore</b><a href="playground.html">QR Builder</a><a href="gallery.html">Gallery</a>
         <a href="#studio">Styling</a></div>
       <div><b>Developers</b><a href="getting-started.html">Documentation</a>
         <a href="#start">Quick start</a><a href="safety.html">Scan safety</a></div>
       <div><b>Project</b>
-        <a href="https://github.com/EugenePonomarev/styled-qr-kmp">GitHub ↗</a>
-        <a href="https://github.com/EugenePonomarev/styled-qr-kmp/blob/main/CHANGELOG.md">Changelog</a>
-        <a href="https://github.com/EugenePonomarev/styled-qr-kmp/issues">Report an issue</a>
-        <a href="https://github.com/EugenePonomarev/styled-qr-kmp/blob/main/LICENSE">License</a>
+        <a href="https://github.com/EugenePonomarev/dalma-qr">GitHub ↗</a>
+        <a href="https://github.com/EugenePonomarev/dalma-qr/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/EugenePonomarev/dalma-qr/issues">Report an issue</a>
+        <a href="https://github.com/EugenePonomarev/dalma-qr/blob/main/LICENSE">License</a>
       </div>
     </footer>
 """.trimIndent()
@@ -470,7 +470,7 @@ const result = renderStyledQrSvg("${GalleryPayloads.projectUrl}", options)</code
         <div><h3>One shared engine</h3><p>Use the same styling model across Android, iOS and the web.</p></div>
         <div><h3>Local processing</h3><p>Generate codes in your app or browser without uploading the content.</p></div>
         <div><h3>SVG and PNG</h3><p>Keep artwork scalable or export a bitmap with whole pixels per module.</p></div>
-        <div><h3>Open source</h3><p>Inspect the renderer and tests on <a href="https://github.com/EugenePonomarev/styled-qr-kmp">GitHub ↗</a>.</p></div>
+        <div><h3>Open source</h3><p>Inspect the renderer and tests on <a href="https://github.com/EugenePonomarev/dalma-qr">GitHub ↗</a>.</p></div>
       </div>
     </section>
     <section class="end">
@@ -501,7 +501,7 @@ private fun galleryContent(): String = """
           <div class="stat"><b>${GalleryCatalog.recipes.size}</b><span>Examples</span></div>
           <div class="stat"><b>7</b><span>Themes</span></div>
           <div class="stat"><b>H</b><span>Error correction</span></div>
-          <div class="stat"><b>v6–20</b><span>QR versions</span></div>
+          <div class="stat"><b id="gallery-versions">…</b><span>QR versions</span></div>
         </div>
       </div>
       <div class="specimen reveal in" id="specimen">
@@ -511,7 +511,7 @@ private fun galleryContent(): String = """
         <div class="meta">
           <span class="meta-pill" id="spec-name">Aurora</span>
           <span class="meta-pill dots" id="spec-dots"></span>
-          <span class="meta-pill" id="spec-meta">v6 · 41×41</span>
+          <span class="meta-pill" id="spec-meta"></span>
           <button type="button" class="meta-pill meta-toggle" id="spec-toggle" aria-pressed="false" aria-label="Pause rotation">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
           </button>
@@ -630,7 +630,7 @@ private fun gettingStartedContent(version: String): String = """
         Choose your platform, add the library and start with a shared theme.
       </p>
       <p class="version-note">
-        Examples use published version <a href="https://github.com/EugenePonomarev/styled-qr-kmp/releases/tag/${escapeHtml(version)}">${escapeHtml(version)}</a>.
+        Examples use published version <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/${escapeHtml(version)}">${escapeHtml(version)}</a>.
       </p>
       
     </section>
@@ -663,15 +663,15 @@ private fun gettingStartedContent(version: String): String = """
         <p>Pick the artifact that matches how you render the QR:</p>
         <p><code>dalma-qr-core</code> — Encoding + SVG/Bitmap output; bring your own UI.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-core:${escapeHtml(version)}")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-core:${escapeHtml(version)}")
 }</code></pre>
         <p><code>dalma-qr-android-view</code> — StyledQrView for XML layouts and imperative View code.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:${escapeHtml(version)}")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:${escapeHtml(version)}")
 }</code></pre>
         <p><code>dalma-qr-compose</code> — StyledQrCode composable; includes the View adapter and Compose UI.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:${escapeHtml(version)}")
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:${escapeHtml(version)}")
 }</code></pre>
 
         <p>The example below uses dalma-qr-core.</p>
@@ -687,7 +687,7 @@ val svg = SvgQrRenderer.render(qrCode, style)</code></pre>
 
         <p>
           Building an Android interface? See the
-          <a href="https://github.com/EugenePonomarev/styled-qr-kmp#ui-components">
+          <a href="https://github.com/EugenePonomarev/dalma-qr#ui-components">
             View and Compose examples
           </a>.
         </p>
@@ -714,7 +714,7 @@ let image = renderer.render(
         <p>
           If rendering returns <code>nil</code>, inspect
           <code>renderer.lastRenderError</code>. See the
-          <a href="https://github.com/EugenePonomarev/styled-qr-kmp#ios-uikit-and-swiftui">
+          <a href="https://github.com/EugenePonomarev/dalma-qr#ios-uikit-and-swiftui">
             UIKit and SwiftUI guide
           </a>
           for integration examples.
@@ -723,7 +723,7 @@ let image = renderer.render(
           <summary>Install with CocoaPods</summary>
           <p>Add the pod to your Podfile, referencing the public release tag:</p>
           <pre data-language="ruby"><code>pod "DalmaQR",
-    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/${escapeHtml(version)}/DalmaQR.podspec"</code></pre>
+    :podspec => "https://raw.githubusercontent.com/EugenePonomarev/dalma-qr/${escapeHtml(version)}/DalmaQR.podspec"</code></pre>
           <p>Run <code>pod install</code> and open the generated <code>.xcworkspace</code>.
              To update, change the tag in the URL and run <code>pod update DalmaQR</code>.</p>
         </details>
@@ -760,7 +760,7 @@ if (result.svg != null) {
         <p>
           The result can also represent empty input without an SVG or error.
           For a complete browser example, see the
-          <a href="https://github.com/EugenePonomarev/styled-qr-kmp#web--npm">
+          <a href="https://github.com/EugenePonomarev/dalma-qr#web--npm">
             Web quick start
           </a>.
         </p>
@@ -913,7 +913,7 @@ private fun safetyContent(): String = """
         <p class="eyebrow">05 / PROGRAMMATIC CHECKS</p>
         <h2 id="scanability">Check before you render.<a class="heading-anchor" href="#scanability" aria-label="Link to this section">#</a></h2>
         <p>The library can produce a scanability report (errors, warnings, measurements) before rendering.
-           See the <a href="https://github.com/EugenePonomarev/styled-qr-kmp#scanability-report">Scanability report</a> guide.</p>
+           See the <a href="https://github.com/EugenePonomarev/dalma-qr#scanability-report">Scanability report</a> guide.</p>
         <pre data-language="kotlin"><code>import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
 import io.github.eugeneponomarev.dalmaqr.render.QrRasterRenderOptions
 import io.github.eugeneponomarev.dalmaqr.render.QrStyle

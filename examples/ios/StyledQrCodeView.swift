@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import StyledQrKmp
+import DalmaQR
 
 struct StyledQrCodeView: UIViewRepresentable {
     let content: String

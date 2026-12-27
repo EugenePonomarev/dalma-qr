@@ -1,5 +1,5 @@
 import UIKit
-import StyledQrKmp
+import DalmaQR
 
 public func makeSmokeImage() -> UIImage? {
     let renderer = StyledQrImageRenderer()

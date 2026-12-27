@@ -3,7 +3,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-xcframework_path="${1:-$repo_root/dalma-qr-core/build/XCFrameworks/release/StyledQrKmp.xcframework}"
+xcframework_path="${1:-$repo_root/dalma-qr-core/build/XCFrameworks/release/DalmaQR.xcframework}"
 package_dir="$repo_root/tests/ios-swift"
 output_root="$repo_root/build/ios-swift-tests"
 
@@ -11,7 +11,7 @@ test -d "$xcframework_path"
 mkdir -p "$package_dir/Frameworks" "$output_root"
 run_dir="$(mktemp -d "$output_root/run.XXXXXX")"
 
-ditto "$xcframework_path" "$package_dir/Frameworks/StyledQrKmp.xcframework"
+ditto "$xcframework_path" "$package_dir/Frameworks/DalmaQR.xcframework"
 xcodebuild -version > "$run_dir/xcode-version.txt"
 xcrun simctl list devices available --json > "$run_dir/simulators.json"
 

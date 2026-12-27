@@ -34,11 +34,11 @@ kotlin {
 
     // JitPack builds on Linux, so Apple binaries are exported by the macOS release workflow.
     if (System.getenv("JITPACK") != "true") {
-        val xcframework = XCFramework("StyledQrKmp")
+        val xcframework = XCFramework("DalmaQR")
 
         listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { target ->
             target.binaries.framework {
-                baseName = "StyledQrKmp"
+                baseName = "DalmaQR"
                 isStatic = true
                 binaryOption("bundleId", "io.github.eugeneponomarev.dalmaqr")
                 xcframework.add(this)

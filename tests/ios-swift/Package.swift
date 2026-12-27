@@ -12,12 +12,12 @@ let package = Package(
     ],
     targets: [
         .binaryTarget(
-            name: "StyledQrKmp",
-            path: "Frameworks/StyledQrKmp.xcframework"
+            name: "DalmaQR",
+            path: "Frameworks/DalmaQR.xcframework"
         ),
         .target(
             name: "StyledQrSwiftChecks",
-            dependencies: ["StyledQrKmp"],
+            dependencies: ["DalmaQR"],
             linkerSettings: [
                 .linkedLibrary("c++"),
                 .unsafeFlags(["-Xlinker", "-ObjC"])
@@ -25,7 +25,7 @@ let package = Package(
         ),
         .testTarget(
             name: "StyledQrSwiftChecksTests",
-            dependencies: ["StyledQrSwiftChecks", "StyledQrKmp"]
+            dependencies: ["StyledQrSwiftChecks", "DalmaQR"]
         )
     ]
 )

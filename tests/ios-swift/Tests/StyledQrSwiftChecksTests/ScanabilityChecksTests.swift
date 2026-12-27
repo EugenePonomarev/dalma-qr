@@ -1,5 +1,5 @@
 import XCTest
-import StyledQrKmp
+import DalmaQR
 
 final class ScanabilityChecksTests: XCTestCase {
     func testReportAndInvalidStyle() throws {

@@ -1,7 +1,7 @@
 import UIKit
-import StyledQrKmp
+import DalmaQR
 
-func verifyStyledQrKmpSwiftApi() {
+func verifyDalmaQRSwiftApi() {
     let renderer = StyledQrImageRenderer()
     renderer.content = "https://example.com"
 

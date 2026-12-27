@@ -2,7 +2,7 @@ import CoreImage
 import XCTest
 import UIKit
 import Vision
-import StyledQrKmp
+import DalmaQR
 import StyledQrSwiftChecks
 
 final class StyledQrSwiftChecksTests: XCTestCase {

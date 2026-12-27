@@ -268,7 +268,7 @@ class DocsSiteCheckTest {
         <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-android-view:0.5.5")</code></pre>
         <pre data-language="kts"><code>implementation("com.github.EugenePonomarev.styled-qr-kmp:dalma-qr-compose:0.5.5")</code></pre>
         <details><summary>Install with CocoaPods</summary>
-        <pre data-language="ruby"><code>pod "StyledQrKmp", :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/0.5.5/StyledQrKmp.podspec"</code></pre>
+        <pre data-language="ruby"><code>pod "DalmaQR", :podspec => "https://raw.githubusercontent.com/EugenePonomarev/styled-qr-kmp/0.5.5/DalmaQR.podspec"</code></pre>
         </details>
     """.trimIndent()
 
@@ -280,13 +280,13 @@ class DocsSiteCheckTest {
 
     @Test
     fun missingCocoaPodsIsReported() {
-        val html = validGettingStarted.replace("<details>", "").replace("StyledQrKmp.podspec", "")
+        val html = validGettingStarted.replace("<details>", "").replace("DalmaQR.podspec", "")
         assertTrue(gettingStartedContentViolations(html).any { "missing CocoaPods alternative" in it })
     }
 
     @Test
     fun rubyLanguageIsAccepted() {
-        val html = validDocsPage + """<pre data-language="ruby"><code>pod "StyledQrKmp"</code></pre>"""
+        val html = validDocsPage + """<pre data-language="ruby"><code>pod "DalmaQR"</code></pre>"""
         assertTrue(docsUxViolations("page.html", html).none { "unsupported" in it })
     }
 

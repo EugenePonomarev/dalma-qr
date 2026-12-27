@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-xcframework_path="${1:-dalma-qr-core/build/XCFrameworks/release/StyledQrKmp.xcframework}"
-swift_source="scripts/StyledQrKmpSmoke.swift"
+xcframework_path="${1:-dalma-qr-core/build/XCFrameworks/release/DalmaQR.xcframework}"
+swift_source="scripts/DalmaQRSmoke.swift"
 
 test -f "$swift_source"
 test -d "$xcframework_path"
@@ -17,8 +17,8 @@ for candidate in "$xcframework_path"/ios-*-simulator; do
 done
 test -n "$simulator_slice"
 
-framework_path="$simulator_slice/StyledQrKmp.framework"
-header_path="$framework_path/Headers/StyledQrKmp.h"
+framework_path="$simulator_slice/DalmaQR.framework"
+header_path="$framework_path/Headers/DalmaQR.h"
 test -f "$header_path"
 
 grep -Fq 'swift_name("StyledQrImageRenderer")' "$header_path"
@@ -50,13 +50,13 @@ xcrun --sdk iphonesimulator swiftc \
     -target "$swift_target" \
     -sdk "$sdk_path" \
     -F "$simulator_slice" \
-    -framework StyledQrKmp \
+    -framework DalmaQR \
     -c "$swift_source" \
-    -o "$output_dir/StyledQrKmpSmoke.o"
+    -o "$output_dir/DalmaQRSmoke.o"
 
 xcrun --sdk iphonesimulator swiftc \
     -target "$swift_target" \
     -sdk "$sdk_path" \
     -F "$simulator_slice" \
-    -framework StyledQrKmp \
+    -framework DalmaQR \
     -typecheck examples/ios/StyledQrCodeView.swift

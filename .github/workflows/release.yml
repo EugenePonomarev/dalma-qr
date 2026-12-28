@@ -16,6 +16,7 @@ on:
         default: validate-only
         options:
           - validate-only
+          - validate-ios
           - maven-central
           - npm-web
 
@@ -47,7 +48,7 @@ jobs:
             exit 1
           fi
           case "$TARGET" in
-            validate-only|maven-central|npm-web) ;;
+            validate-only|validate-ios|maven-central|npm-web) ;;
             *) echo "::error::Unknown release target"; exit 1 ;;
           esac
 
@@ -135,10 +136,17 @@ jobs:
 
       - name: Archive the XCFramework
         run: |
-          ditto -c -k --sequesterRsrc --keepParent \
-            dalma-qr-core/build/XCFrameworks/release/DalmaQR.xcframework \
-            DalmaQR.xcframework.zip
+          bash scripts/package-ios-framework.sh DalmaQR.xcframework.zip
           shasum -a 256 DalmaQR.xcframework.zip > DalmaQR.xcframework.sha256
+
+      - name: Upload iOS test reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ios-release-test-reports
+          path: build/ios-swift-tests/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Create GitHub Release
         env:
@@ -150,11 +158,26 @@ jobs:
           if [[ -s "$notes" ]]; then
             args=(--notes-file "$notes")
           fi
-          gh release create "${RELEASE_TAG}" \
+          gh release create "${RELEASE_TAG}" --verify-tag \
             DalmaQR.xcframework.zip \
             DalmaQR.xcframework.sha256 \
             --title "Dalma QR ${RELEASE_TAG}" \
             "${args[@]}"
+
+  validate-ios:
+    needs: [preflight, native-ios]
+    if: >-
+      ${{ !cancelled() && needs.preflight.result == 'success' &&
+          ((github.event_name == 'push' && needs.native-ios.result == 'success') ||
+           (github.event_name == 'workflow_dispatch' && inputs.target == 'validate-ios')) }}
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          persist-credentials: false
 
       - name: Validate the published CocoaPods artifact
         run: >-
@@ -162,20 +185,12 @@ jobs:
           --allow-warnings
           --platforms=ios
 
-      - name: Upload iOS test reports
-        if: always()
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: ios-release-test-reports
-          path: build/ios-swift-tests/
-          retention-days: 14
-          if-no-files-found: ignore
-
   npm-web:
-    needs: [preflight, native-ios]
+    needs: [preflight, validate-ios]
     if: >-
       ${{ !cancelled() && needs.preflight.result == 'success' &&
-          ((github.event_name == 'push' && needs.native-ios.result == 'success') ||
+          ((github.event_name == 'push' && needs.validate-ios.result == 'success' &&
+            vars.NPM_AUTO_PUBLISH == 'true') ||
            (github.event_name == 'workflow_dispatch' && inputs.target == 'npm-web')) }}
     runs-on: ubuntu-24.04
     permissions:
@@ -228,10 +243,10 @@ jobs:
   maven-central:
     permissions:
       contents: read
-    needs: [preflight, native-ios]
+    needs: [preflight, validate-ios]
     if: >-
       ${{ !cancelled() && needs.preflight.result == 'success' &&
-          ((github.event_name == 'push' && needs.native-ios.result == 'success') ||
+          ((github.event_name == 'push' && needs.validate-ios.result == 'success') ||
            (github.event_name == 'workflow_dispatch' && inputs.target == 'maven-central')) }}
     runs-on: macos-latest
     steps:

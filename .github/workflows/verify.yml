@@ -65,12 +65,13 @@ jobs:
           checkGallery
           --stacktrace
 
-      - name: Run core JS browser tests
+      - name: Run core JS and Wasm browser tests
         env:
           JITPACK: "true"
         run: >-
           ./gradlew --no-daemon
           :dalma-qr-core:jsBrowserTest
+          :dalma-qr-core:wasmJsBrowserTest
           --stacktrace
 
       - name: Run Web JS browser tests
@@ -243,9 +244,7 @@ jobs:
       - name: Archive the verified iOS framework
         run: |
           mkdir -p build/ios-ci-framework
-          ditto -c -k --sequesterRsrc --keepParent \
-            dalma-qr-core/build/XCFrameworks/release/DalmaQR.xcframework \
-            build/ios-ci-framework/DalmaQR.xcframework.zip
+          bash scripts/package-ios-framework.sh build/ios-ci-framework/DalmaQR.xcframework.zip
           git rev-parse HEAD > build/ios-ci-framework/source-commit.txt
           awk -F= '/^VERSION_NAME=/{print $2}' gradle.properties > build/ios-ci-framework/library-version.txt
           (

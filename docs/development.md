@@ -78,11 +78,13 @@ the notes. Use absolute URLs in the notes so links work on the release page.
 
 Pushing the tag starts `.github/workflows/release.yml`:
 
-- `native-ios` builds the XCFramework, checks the Swift API, runs Swift XCTest, creates
-  the GitHub Release, and validates the published CocoaPods artifact.
-- After `native-ios` succeeds, `npm-web` tests and packages the Web adapter
-  and publishes `dalma-qr` to npm.
-- After `native-ios` succeeds, `maven-central` uploads signed Kotlin Multiplatform
+- `native-ios` builds the XCFramework, checks the Swift API, runs Swift XCTest, and creates
+  the GitHub Release. A separate read-only job, `validate-ios`, runs CocoaPods
+  lint against the published archive.
+- After `validate-ios` succeeds, `npm-web` tests and packages the Web adapter
+  and publishes `dalma-qr` to npm only when the repository variable
+  `NPM_AUTO_PUBLISH` is set to `true`. Otherwise the tag run skips this job.
+- After `validate-ios` succeeds, `maven-central` uploads signed Kotlin Multiplatform
   and Android publications to the Central Portal. Review the deployment and
   select **Publish** after validation.
 
@@ -116,18 +118,24 @@ Do not upload a duplicate or recreate the tag.
    It does not build artifacts, test credentials or contact Central.
 3. Check the logged commit against the original release. Run again with the same
    tag and choose exactly one channel:
+   - `validate-ios` repeats CocoaPods lint only. It never creates a release.
    - `maven-central` signs and uploads to Central Portal for manual review.
    - `npm-web` publishes the web package directly to npm.
 
-Manual runs skip iOS and GitHub Release creation. Tag pushes still run both
-channels after iOS succeeds. Runs for the same tag are serialized. A new run
+If lint fails after release creation, fix any transient issue and re-run failed
+jobs on the original tag run. Do not re-run all jobs. If release creation itself
+failed, check for a partial release and missing assets before retrying.
+Manual runs skip framework builds and release creation. Manual lint does not
+trigger uploads. Verify lint succeeded before retrying either upload manually.
+Tag pushes require successful lint for Central and for opt-in npm publication.
+Runs for the same tag are serialized. A new run
 rebuilds the tagged sources, so fixes to library code require a new tag.
 
 ### Verify each release channel
 
 1. Check the GitHub Release for the XCFramework ZIP and its SHA-256 file.
    Verify the checksum and confirm the published podspec passed lint.
-2. Confirm `npm-web` succeeded and run
+2. Confirm the npm publication (manual or automated) and run
    `npm view dalma-qr@<version> version` with the release version.
 3. Request the new tag on JitPack and check its build log.
 4. After publishing in Central Portal, check the actual repository before
@@ -140,9 +148,17 @@ rebuilds the tagged sources, so fixes to library code require a new tag.
 
 ### Other channels
 
-Automatic npm publication requires a Trusted Publisher configured for
+For the first release, leave `NPM_AUTO_PUBLISH` unset. From a clean checkout
+of the verified tag, build the npm archive, run the packed TypeScript consumer
+and publish that exact tested archive once using an authorized npm account
+with two-factor authentication. Verify the package and version in the registry
+before enabling automation. Never retry a version already published.
+
+Both manual `npm-web` dispatch and automatic npm publication require a
+Trusted Publisher configured for
 `EugenePonomarev/dalma-qr`, workflow `release.yml`,
-with direct `npm publish` allowed.
+with direct `npm publish` allowed. Set `NPM_AUTO_PUBLISH=true` for subsequent
+tags once trust is configured. Manual dispatch bypasses the variable.
 
 JitPack builds the Android/JVM artifacts from the same public tag
 when that version is first requested.

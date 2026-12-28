@@ -1,6 +1,23 @@
 # Changelog
 
-## [0.5.6] — Maven Central preparation and Android compatibility
+## [0.6.0] — Dalma QR (unreleased)
+
+[Release notes](docs/releases/0.6.0.md) · [Migration guide](docs/migration.md)
+
+### Breaking changes
+
+- Rename the Gradle modules and Android/JVM artifacts from `qrcode-*` to `dalma-qr-*`. Maven Central uses the group `io.github.eugeneponomarev`.
+- Move Kotlin packages and Android namespaces from `io.github.eugeneponomarev.styledqr` to `io.github.eugeneponomarev.dalmaqr`. Update XML view references too.
+- Rename the iOS framework, Swift module and CocoaPods dependency from `StyledQrKmp` to `DalmaQR`.
+- Rename the npm package from `styled-qr-kmp-web` to `dalma-qr`.
+
+### Website and examples
+
+- Move the repository and [project site](https://eugeneponomarev.github.io/dalma-qr/) to `dalma-qr`. Regenerate all 18 gallery examples with the new URL.
+- Connect gallery presets to the builder and provide SVG and PNG export, platform code examples and interactive scanability guidance.
+- Use static previews for dense gallery examples and square finder patterns in the Neon and Lighthouse recipes.
+
+### Maven Central preparation and Android compatibility
 
 - Prepare Maven Central publications for Kotlin Multiplatform core and the Android View and Compose adapters.
 - Verify local Maven artifacts in independent Android and JVM consumers in CI.

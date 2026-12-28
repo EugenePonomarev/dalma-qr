@@ -1,13 +1,6 @@
 # Positioning
 
-Canonical positioning of Styled QR KMP. Keep this file in sync with the README
-one-liner, the repository description and the About text in docs/assets/README.md.
-
-## Formula
-
-> Styled QR codes with a scanability contract: validated gradients, logo placement
-> checked against the Reed–Solomon budget, equivalent output on Android, iOS and Web.
-> No ZXing, no Google Play services.
+Create distinctive, scannable QR codes for Android, iOS and Web.
 
 ## Three hooks
 
@@ -28,9 +21,7 @@ one-liner, the repository description and the About text in docs/assets/README.m
 
 - Encoding and rendering are local and dependency-free: no ZXing runtime, no Google Play
   services, no network. Works on Huawei and AOSP devices.
-- Honest note: QRose and qrcode-kotlin are also dependency-free. This hook differentiates
-  Styled QR KMP from ZXing-based and GMS-based stacks, not from those two libraries.
-  See [comparison.md](comparison.md).
+- Compare [supported workflows](comparison.md) when choosing a renderer or image scanner.
 
 ### 3. One engine and parity fixtures on three platforms
 

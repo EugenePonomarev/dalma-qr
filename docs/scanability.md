@@ -1,6 +1,6 @@
 # Scanability: safety contract, report and logo rules
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Positioning](positioning.md) · [Parity](parity.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Positioning](positioning.md) · [Parity](parity.md).
 
 ## Safety contract
 

@@ -1,6 +1,8 @@
 # Android: View, XML and Compose
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
+
+The dependencies below target the upcoming Maven Central release. Follow [installation](installation.md#android-and-jvm) to select a published version and repository. Replace `<version>` in your module's `build.gradle.kts`.
 
 ## Android View and XML
 
@@ -8,9 +10,13 @@ Add the Android View module, then create `StyledQrView` exactly as any other And
 
 ```kotlin
 dependencies {
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:<version>")
+    implementation("io.github.eugeneponomarev:dalma-qr-android-view:<version>")
 }
+```
 
+In your Android source file
+
+```kotlin
 val qrView = StyledQrView(context).apply {
     setQrCode(
         content = "https://eugeneponomarev.github.io/dalma-qr/",
@@ -83,9 +89,13 @@ imperative code.
 
 ```kotlin
 dependencies {
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:<version>")
+    implementation("io.github.eugeneponomarev:dalma-qr-compose:<version>")
 }
+```
 
+In your Android source file
+
+```kotlin
 StyledQrCode(
     content = "https://eugeneponomarev.github.io/dalma-qr/",
     modifier = Modifier.size(240.dp),

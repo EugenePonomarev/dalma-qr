@@ -1,13 +1,13 @@
 # Gallery
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Scanability](scanability.md) · [Styling](styling.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Scanability](scanability.md) · [Styling](styling.md).
 
 **Generated from repository main.** These visual APIs are available in the current release. Gallery files illustrate the current repository and are not
 byte snapshots of a particular published release.
 
 ## High-density codes, shaped modules and logos
 
-Scan any gallery code to open the [Styled QR KMP project site](https://eugeneponomarev.github.io/dalma-qr/).
+Scan any gallery code to open the [Dalma QR project site](https://eugeneponomarev.github.io/dalma-qr/).
 These four examples use QR version 20, error correction H and a 97 × 97 module matrix.
 Each SVG is exported at 1260 × 1260 pixels with integer module sizing.
 Open a preview to view the full-size SVG.

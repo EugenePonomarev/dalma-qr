@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.6.0] — Dalma QR (unreleased)
+## [0.6.0] — Dalma QR (2026-12-28)
 
 [Release notes](docs/releases/0.6.0.md) · [Migration guide](docs/migration.md)
 

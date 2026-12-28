@@ -44,7 +44,7 @@ Create distinctive, scannable QR codes for Android, iOS and Web.
   gradients are rejected. Low-contrast solid foregrounds are warned about, not rejected.
 - No guarantee of optical readability in every environment; test on target devices.
 - The Compose adapter is Android-only. No Compose Desktop/iOS/Web UI adapter.
-- Distribution: JitPack for Android/JVM (Maven Central configured, first publication pending),
+- Distribution: [Maven Central or JitPack](installation.md#android-and-jvm) for Android/JVM,
   GitHub Release XCFramework zip +
   standalone podspec URL for iOS (no Swift Package Manager distribution, no CocoaPods trunk),
   npm for Web.

@@ -1,6 +1,6 @@
 # Themes and safe linear gradients
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Scanability](scanability.md) · [Gallery](gallery.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Scanability](scanability.md) · [Gallery](gallery.md).
 
 ## Built-in themes
 

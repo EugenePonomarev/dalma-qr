@@ -1,6 +1,6 @@
 # Build, tests and release
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Parity](parity.md) · [README](../README.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Parity](parity.md) · [README](../README.md).
 
 ## Build
 
@@ -65,12 +65,16 @@ Compose UI solely to expose a Compose API.
 1. Set `VERSION_NAME` in `gradle.properties`.
 2. Run `./gradlew updateVersionedDocs` to regenerate `README.md`
    and `DalmaQR.podspec`.
-3. Update `CHANGELOG.md` and include the source changes, templates,
+3. Update `CHANGELOG.md` and review the versioned release notes. Remove the unreleased label
+   and review preview wording before tagging. Include the source changes, templates,
    and generated documentation in a pull request.
 4. Merge after the `Verify` workflow succeeds, then wait for verification
    of the resulting `main` commit.
 5. Create and push a matching tag, such as the current `VERSION_NAME`,
    from that verified commit. The tag must not have a `v` prefix.
+
+The GitHub Release uses `docs/releases/<version>.md` when present. Otherwise GitHub generates
+the notes. Use absolute URLs in the notes so links work on the release page.
 
 Pushing the tag starts `.github/workflows/release.yml`:
 

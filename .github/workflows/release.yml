@@ -143,12 +143,18 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "${RELEASE_TAG}"
-          DalmaQR.xcframework.zip
-          DalmaQR.xcframework.sha256
-          --title "Styled QR KMP ${RELEASE_TAG}"
-          --generate-notes
+        shell: bash
+        run: |
+          notes="docs/releases/${RELEASE_TAG}.md"
+          args=(--generate-notes)
+          if [[ -s "$notes" ]]; then
+            args=(--notes-file "$notes")
+          fi
+          gh release create "${RELEASE_TAG}" \
+            DalmaQR.xcframework.zip \
+            DalmaQR.xcframework.sha256 \
+            --title "Dalma QR ${RELEASE_TAG}" \
+            "${args[@]}"
 
       - name: Validate the published CocoaPods artifact
         run: >-

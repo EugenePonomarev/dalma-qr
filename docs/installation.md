@@ -1,44 +1,10 @@
 # Installation and quick start
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Android](android.md) · [iOS](ios.md) · [Web](web.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Android](android.md) · [iOS](ios.md) · [Web](web.md).
 
 ## Android and JVM
 
-Use one distribution channel for all Styled QR modules in an application.
-Use JitPack for current releases.
-
-### JitPack
-
-The public Android and JVM artifacts are distributed through JitPack. Add its repository once in
-the consuming project's `settings.gradle.kts`:
-
-```kotlin
-dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-        maven("https://jitpack.io")
-    }
-}
-```
-
-Then choose the smallest module that provides the UI you need:
-
-```kotlin
-dependencies {
-    // Android XML layouts and imperative View code:
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:<version>")
-
-    // Or Jetpack Compose (also brings the Android View adapter):
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:<version>")
-
-    // Encoder, SVG renderer, and Android Bitmap renderer only:
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-core:<version>")
-}
-```
-
-Use the Git tag shown in GitHub Releases in place of `<version>`. JitPack builds a public tag on the
-first request; its status page is linked from the repository's README badge after the first release.
+The 0.6.0 examples use the new Dalma QR names. See the [migration guide](migration.md) for older projects. Choose one distribution channel for all modules.
 
 ### Maven Central
 
@@ -66,14 +32,47 @@ dependencies {
 ```
 
 Gradle selects the Android or JVM variant of `dalma-qr-core` automatically.
-When migrating from JitPack, replace the group on every direct Styled QR dependency.
+When migrating from JitPack, update the group and artifact IDs on every direct dependency.
 Remove the JitPack repository only if no other dependencies need it.
+
+### JitPack
+
+Use these coordinates only after a Dalma QR tag builds successfully on JitPack. Add its repository once in
+the consuming project's `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
+}
+```
+
+Then choose the smallest module that provides the UI you need:
+
+```kotlin
+dependencies {
+    // Android XML layouts and imperative View code:
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:<version>")
+
+    // Or Jetpack Compose (also brings the Android View adapter):
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:<version>")
+
+    // Encoder, SVG renderer, and Android Bitmap renderer only:
+    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-core:<version>")
+}
+```
+
+Use a verified Dalma QR tag (0.6.0 or later) in place of `<version>`. JitPack builds a public tag on the
+first request; its status page is linked from the repository's README badge after the first release.
 
 ## Native iOS
 
 Replace `TAG` in the podspec URL with the GitHub release tag.
 
-Every GitHub Release contains `DalmaQR.xcframework.zip`, built on macOS for iPhone devices
+For 0.6.0, look for `DalmaQR.xcframework.zip`, built on macOS for iPhone devices
 and Intel/Apple Silicon simulators. Add the extracted `DalmaQR.xcframework` to an Xcode target
 under **Frameworks, Libraries, and Embedded Content**, then import `DalmaQR`.
 
@@ -122,37 +121,25 @@ renderers. Choose the platform layer that matches the host application:
 
 ## Quick start
 
-```kotlin
-val qrCode = QrCodeGenerator.encodeText(
-    text = "https://eugeneponomarev.github.io/dalma-qr/",
-    errorCorrection = QrErrorCorrectionLevel.H,
-)
-
-val svg = qrCode.toSvg(
-    style = QrStyle(
-        foreground = QrColor.fromHex("#143A5A"),
-        background = QrColor.White,
-        moduleShape = QrModuleShape.Circle,
-        moduleScale = 0.92,
-        logo = QrLogoOptions(sizeFraction = 0.16),
-    ),
-    logoDataUri = "data:image/png;base64,...",
-)
-```
-
-On Android:
+After adding core or either Android adapter, use the following Kotlin code to generate an SVG string. No image assets or network requests are required.
 
 ```kotlin
-val bitmap = qrCode.toBitmap(
-    sizePx = 1024,
-    style = QrStyle(
-        foreground = QrColor.fromHex("#143A5A"),
-        moduleShape = QrModuleShape.RoundedSquare,
-        logo = QrLogoOptions(),
-    ),
-    logo = myBitmap,
-)
+import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
+import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
+
+val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/dalma-qr/")
+val style = QrThemes.Fintech.createStyle()
+val svg = SvgQrRenderer.render(qrCode, style)
 ```
+
+On Android, add `import io.github.eugeneponomarev.dalmaqr.android.toBitmap` alongside the imports above. Reuse the same matrix and style.
+
+```kotlin
+val bitmap = qrCode.toBitmap(sizePx = 1024, style = style)
+```
+
+For examples with a logo, see [Android rendering](android.md).
 
 ### Decode a QR matrix
 
@@ -164,7 +151,7 @@ The initial decoder supports Byte-mode payloads and ECI, including UTF-8 QR code
 created by `QrCodeGenerator`.
 
 ```kotlin
-val decoded = QrCodeDecoder.decode(qrCode.copyModules())
+val decoded = io.github.eugeneponomarev.dalmaqr.core.QrCodeDecoder.decode(qrCode.copyModules())
 
 println(decoded.utf8TextOrNull())
 println("Corrected codeword errors: ${decoded.correctedErrorCount}")

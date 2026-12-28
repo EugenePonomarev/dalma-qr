@@ -1,6 +1,6 @@
 # Web and TypeScript
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
 
 ## Web / npm
 

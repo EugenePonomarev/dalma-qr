@@ -1,6 +1,6 @@
 # iOS: UIKit, SwiftUI and safe Swift configuration
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
 
 ## iOS UIKit and SwiftUI
 

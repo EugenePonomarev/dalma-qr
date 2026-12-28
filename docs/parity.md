@@ -1,6 +1,6 @@
 # Consistent output across platforms
 
-> Part of the [Styled QR KMP documentation](../README.md). Related: [Scanability](scanability.md) · [Development](development.md).
+> Part of the [Dalma QR documentation](../README.md). Related: [Scanability](scanability.md) · [Development](development.md).
 
 The options-based APIs in this section are available in the current release.
 

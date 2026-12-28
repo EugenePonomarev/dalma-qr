@@ -630,7 +630,7 @@ private fun gettingStartedContent(version: String): String = """
         Choose your platform, add the library and start with a shared theme.
       </p>
       <p class="version-note">
-        Examples use published version <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/${escapeHtml(version)}">${escapeHtml(version)}</a>.
+        Examples target the upcoming release <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/${escapeHtml(version)}">${escapeHtml(version)}</a>.
       </p>
       
     </section>
@@ -732,7 +732,7 @@ let image = renderer.render(
       <div class="docs-section">
         <p class="eyebrow">03 / WEB</p>
         <h2 id="web">Generate SVG in the browser.<a class="heading-anchor" href="#web" aria-label="Link to this section">#</a></h2>
-        <p>Install the published ES module:</p>
+        <p>After npm publication, install the ES module:</p>
         <pre data-language="bash"><code>npm install dalma-qr@${escapeHtml(version)}</code></pre>
 
         <p>Create options and render a themed QR:</p>

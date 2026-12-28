@@ -8,9 +8,7 @@ The 0.6.0 examples use the new Dalma QR names. See the [migration guide](migrati
 
 ### Maven Central
 
-**Publication is configured. The first Maven Central release is pending.**
-
-The coordinates below are for migration planning. A GitHub release may appear
+A GitHub release may appear
 before the corresponding Maven Central publication.
 Check the [Maven Central listing](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core)
 for the version you need. If it is missing, use JitPack or wait for publication.

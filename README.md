@@ -15,7 +15,7 @@ Try a theme, add your logo and check contrast before exporting a PNG or SVG.
   <a href="https://github.com/EugenePonomarev/dalma-qr/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/EugenePonomarev/dalma-qr/actions/workflows/verify.yml/badge.svg"></a>
 </p>
 
-> **0.6.0 preview.** The examples target the upcoming release. Check each registry before installing. For earlier versions, use the README at the corresponding Git tag.
+> **0.6.0** — These examples use the Dalma QR package names. Check availability for your platform before installing. For earlier versions, use the README at the corresponding Git tag.
 
 ## Generate an SVG in Kotlin
 
@@ -50,7 +50,7 @@ For a shared Compose UI or barcode scanning from images, see the [library compar
 
 ### Android and JVM
 
-After 0.6.0 is available on Maven Central, add `google()` and `mavenCentral()` to your dependency repositories. Choose one module.
+Check [Maven Central](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core/0.6.0) for this version. Add `google()` and `mavenCentral()` to your dependency repositories. Choose one module.
 
 ```kotlin
 dependencies {
@@ -64,11 +64,11 @@ dependencies {
 
 ### iOS
 
-When the [release](https://github.com/EugenePonomarev/dalma-qr/releases) is available, add `DalmaQR.xcframework` to your target and use `import DalmaQR`. See [CocoaPods setup](docs/installation.md#native-ios).
+Download `DalmaQR.xcframework.zip` from the [release](https://github.com/EugenePonomarev/dalma-qr/releases/tag/0.6.0), extract it, add `DalmaQR.xcframework` to your target and use `import DalmaQR`. See [CocoaPods setup](docs/installation.md#native-ios).
 
 ### Web
 
-After publication on npm, run `npm install dalma-qr@0.6.0`. See [JavaScript and TypeScript examples](docs/web.md).
+Check [npm](https://www.npmjs.com/package/dalma-qr/v/0.6.0) for this version, then run `npm install dalma-qr@0.6.0`. See [JavaScript and TypeScript examples](docs/web.md).
 
 ## Platforms
 

@@ -4,7 +4,7 @@
 
 ## Web / npm
 
-For 0.6.0, replace `styled-qr-kmp-web` with `dalma-qr` in dependencies and imports. The JavaScript and TypeScript export names stay the same. After publication, install the ES module:
+For 0.6.0, replace `styled-qr-kmp-web` with `dalma-qr` in dependencies and imports. The JavaScript and TypeScript export names stay the same. Check [npm](https://www.npmjs.com/package/dalma-qr) for the version you need, then install the ES module:
 
 ```bash
 npm install dalma-qr

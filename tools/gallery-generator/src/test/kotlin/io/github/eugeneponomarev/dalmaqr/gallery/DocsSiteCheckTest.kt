@@ -15,6 +15,22 @@ class DocsSiteCheckTest {
         )
 
     @Test
+    fun rebuildAddsSitemapToPreviousSite() = withSite(beforeBuild = { site, generate ->
+        generate()
+        Files.delete(site.resolve("sitemap.xml"))
+    }) { site ->
+        checkDocsSite(site)
+        val sitemap = Files.readString(site.resolve("sitemap.xml"))
+        val base = "https://eugeneponomarev.github.io/dalma-qr/"
+        assertTrue("<loc>$base</loc>" in sitemap && "index.html" !in sitemap)
+        assertTrue("<loc>${base}playground.html</loc>" in sitemap)
+        assertTrue(sitemap.split("<loc>").size == 6)
+        assertTrue("application/ld+json" in Files.readString(site.resolve("index.html")))
+        Files.writeString(site.resolve("sitemap.xml"), "<urlset/>")
+        assertFailsWith<IllegalArgumentException> { checkDocsSite(site) }
+    }
+
+    @Test
     fun generatedSitePassesChecks() = withSite { site ->
         checkDocsSite(site)
     }

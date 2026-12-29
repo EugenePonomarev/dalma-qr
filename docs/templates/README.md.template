@@ -2,9 +2,12 @@
 
 <a href="https://eugeneponomarev.github.io/dalma-qr/"><img src="docs/assets/hero.png" width="100%" alt="Dalma QR — Every spot in its place. Android, iOS and Web. Scan to explore the gallery and builder."></a>
 
-Design a branded QR code in your browser, check for scanning issues and copy a code example for Android, iOS or Web.
+**Dalma QR is an open-source QR code generator for Android, iOS and Web.**
 
-**[Open QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html) · [Explore 18 examples](https://eugeneponomarev.github.io/dalma-qr/gallery.html) · [Install](#install) · [Docs](https://eugeneponomarev.github.io/dalma-qr/getting-started.html)**
+Design a QR code with your brand colors and logo, then copy the code to recreate it in your app.
+Check contrast and logo placement before exporting SVG or PNG. Your QR content stays on your device.
+
+**[Open QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html) · [Explore 18 examples](https://eugeneponomarev.github.io/dalma-qr/gallery.html) · [Add to your app](#add-it-to-your-app) · [Docs](https://eugeneponomarev.github.io/dalma-qr/getting-started.html)**
 
 <p align="center">
   <a href="https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core"><img alt="Maven Central" src="https://img.shields.io/maven-central/v/io.github.eugeneponomarev/dalma-qr-core"></a>
@@ -16,7 +19,7 @@ Design a branded QR code in your browser, check for scanning issues and copy a c
 
 ## Add it to your app
 
-[Android Views](docs/android.md) · [iOS](#ios) · [Web](#web) · [Kotlin Core](#generate-an-svg-in-kotlin) · [Migrate from Styled QR KMP](docs/migration.md)
+[Jetpack Compose](#jetpack-compose-on-android) · [Android Views](#android-and-jvm) · [iOS](#ios) · [Web](#web) · [Kotlin Core](#generate-an-svg-in-kotlin) · [Migrate from Styled QR KMP](docs/migration.md)
 
 ### Jetpack Compose on Android
 
@@ -72,10 +75,12 @@ A logo can cover encoded data. Dalma QR keeps the logo clear of mandatory QR pat
 
 ## Install
 
+For Jetpack Compose, use the [Android quick start](#jetpack-compose-on-android). For other targets, choose your platform below.
+
 ### Android and JVM
 
 Use `google()` and `mavenCentral()` in your [repository settings](docs/installation.md#maven-central).
-Choose one [Maven Central](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core/{{VERSION_NAME}}) dependency. The Compose module above already includes the View adapter and core.
+Choose one [Maven Central](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core/{{VERSION_NAME}}) dependency. The [Compose module](#jetpack-compose-on-android) already includes the View adapter and core.
 
 ```kotlin
 dependencies {
@@ -89,12 +94,25 @@ dependencies {
 
 ### iOS
 
-Download `DalmaQR.xcframework.zip` from the [release](https://github.com/EugenePonomarev/dalma-qr/releases/tag/{{VERSION_NAME}}), extract it, add `DalmaQR.xcframework` to your target and use `import DalmaQR`. See [CocoaPods setup](docs/installation.md#native-ios).
+Download `DalmaQR.xcframework.zip` from the [release](https://github.com/EugenePonomarev/dalma-qr/releases/tag/{{VERSION_NAME}}), extract it, add `DalmaQR.xcframework` to your target and use `import DalmaQR`. [Build your first QR code in Swift](docs/ios.md) or see [CocoaPods setup](docs/installation.md#native-ios).
 
 ### Web
 
 ```bash
 npm install dalma-qr@{{VERSION_NAME}}
+```
+
+Generate the same Fintech theme in JavaScript or TypeScript. Replace the URL with your own content.
+
+```javascript
+import { StyledQrOptions, renderStyledQrSvg } from "dalma-qr";
+
+const options = new StyledQrOptions();
+options.themeId = "fintech";
+
+const result = renderStyledQrSvg("https://eugeneponomarev.github.io/dalma-qr/", options);
+if (result.error != null) throw new Error(result.error.message);
+if (result.svg != null) console.log(result.svg);
 ```
 
 [npm package](https://www.npmjs.com/package/dalma-qr/v/{{VERSION_NAME}}) · [JavaScript and TypeScript examples](docs/web.md)
@@ -127,7 +145,7 @@ on the JVM and in Node.js.
 ## Scanability report
 
 Check a design before rendering with `analyzeScanability` (Kotlin), `StyledQrScanabilityAnalyzer` (Swift) or `analyzeStyledQrScanability` (Web).
-The report includes warnings, contrast, pixels per module and the remaining error correction capacity for a logo.
+If a logo covers too much data, try a smaller logo or less padding. For PNG exports, check how many pixels represent each QR module at the final size.
 
 [Gradient validation](docs/styling.md) checks every reachable color in the 8-bit interpolation model.
 Even if both endpoints pass, a color in between can fall below the required `4.5:1` contrast.

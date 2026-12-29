@@ -26,8 +26,16 @@ private val ID_ATTRIBUTE = Regex(
 
 private val UNRESOLVED_PLACEHOLDER = Regex("\\{\\{[^{}]+}}")
 
+internal fun siteMapXml(): String = buildString {
+    appendLine("""<?xml version="1.0" encoding="UTF-8"?>""")
+    appendLine("""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">""")
+    SITE_PAGES.forEach { page -> appendLine("  <url><loc>${canonicalUrl(page)}</loc></url>") }
+    appendLine("</urlset>")
+}
+
 internal fun expectedDocsSiteFiles(): Set<String> = buildSet {
     addAll(SITE_PAGES)
+    add("sitemap.xml")
     add("style.css")
     add(PLAYGROUND_ENTRY)
     addAll(playgroundAssets)
@@ -92,6 +100,16 @@ internal fun checkDocsSite(siteDirectory: Path) {
 
     require(htmlByPage.getValue("gallery.html").contains("""from "./playground/gallery.mjs"""")) {
         "Missing gallery entry import"
+    }
+
+    require(Files.readString(root.resolve("sitemap.xml")) == siteMapXml()) { "Invalid sitemap.xml" }
+    htmlByPage.forEach { (page, html) ->
+        val url = canonicalUrl(page)
+        require("""<link rel="canonical" href="$url">""" in html &&
+                """<meta property="og:url" content="$url">""" in html &&
+                """<meta name="description" content="""" in html) {
+            "Missing or incorrect metadata for $page"
+        }
     }
 
     val idsByPage = htmlByPage.mapValues { (_, html) ->

@@ -186,6 +186,52 @@ private fun escapeHtml(value: String): String = buildString {
     }
 }
 
+private const val SITE_ROOT = "https://eugeneponomarev.github.io/dalma-qr/"
+
+internal fun canonicalUrl(page: String): String =
+    if (page == "index.html") SITE_ROOT else SITE_ROOT + page
+
+private fun pageMetadata(page: String, title: String): String {
+    val url = canonicalUrl(page)
+    val image = "https://raw.githubusercontent.com/EugenePonomarev/dalma-qr/main/docs/assets/social-preview.png"
+    val description = when (page) {
+        "index.html" -> "Design a branded QR code in your browser. Check contrast and logo placement, export SVG or PNG, and copy a code example for Android, iOS or Web."
+        "gallery.html" -> "Explore ${GalleryCatalog.recipes.size} QR code designs with gradients, custom corners and logos. Open a design in QR Builder to make it your own."
+        "playground.html" -> "Create a custom QR code with your logo and colors. Check contrast, export SVG or PNG, or copy code for Kotlin, Swift, JavaScript or TypeScript."
+        "getting-started.html" -> "Add Dalma QR to your Android, iOS or web app. Find installation steps and code examples for your platform."
+        "safety.html" -> "Learn how contrast, margins, logo size and PNG resolution affect QR scanning. Check your design before printing or sharing it."
+        else -> error("Missing metadata for $page")
+    }
+    val structuredData = if (page == "index.html") {
+        """
+        <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareSourceCode",
+          "name": "Dalma QR",
+          "url": "$SITE_ROOT",
+          "codeRepository": "https://github.com/EugenePonomarev/dalma-qr",
+          "programmingLanguage": "Kotlin",
+          "license": "https://opensource.org/license/mit",
+          "description": "An open-source library for generating branded QR codes on Android, iOS and the web."
+        }
+        </script>
+        """.trimIndent()
+    } else ""
+    return """
+        <meta name="description" content="$description">
+        <link rel="canonical" href="$url">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Dalma QR">
+        <meta property="og:title" content="${escapeHtml(title)} · Dalma QR">
+        <meta property="og:description" content="$description">
+        <meta property="og:url" content="$url">
+        <meta property="og:image" content="$image">
+        <meta property="og:image:alt" content="Dalma QR — Every spot in its place.">
+        <meta name="twitter:card" content="summary_large_image">
+    """.trimIndent() + if (structuredData.isEmpty()) "" else "\n$structuredData"
+}
+
 private fun sitePage(
     title: String,
     currentPage: String,
@@ -216,6 +262,7 @@ private fun sitePage(
           <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
           <script src="playground/appearance.js"></script>
           <link rel="stylesheet" href="playground/design.css">
+          ${pageMetadata(currentPage, title).replace("\n", "\n          ")}
         $extraHead
         </head>
         <body>
@@ -1026,29 +1073,28 @@ internal fun buildDocsSite(
 
     val pages = linkedMapOf(
         "index.html" to sitePage(
-            title = "Styled QR codes for Kotlin, Android, iOS and Web",
+            title = "QR Code Generator for Android, iOS and Web",
             currentPage = "index.html",
             content = homeContent(version),
             extraHead = """
-                <meta name="description" content="Design a branded QR code in your browser. Check contrast and logo placement, export SVG or PNG, and copy a code example for Android, iOS or Web.">
                 <link rel="stylesheet" href="playground/home.css">
             """.trimIndent(),
             footer = homeFooter(version),
         ),
         "gallery.html" to sitePage(
-            title = "Gallery",
+            title = "QR Code Gallery with Logos and Gradients",
             currentPage = "gallery.html",
             content = galleryContent(),
             extraHead = """  <link rel="stylesheet" href="playground/gallery.css">""",
         ),
         "getting-started.html" to sitePage(
-            title = "Getting started",
+            title = "Install Dalma QR on Android, iOS and Web",
             currentPage = "getting-started.html",
             content = gettingStartedContent(version),
             extraHead = """  <link rel="stylesheet" href="style.css">""",
         ),
         "safety.html" to sitePage(
-            title = "Safety",
+            title = "QR Code Scanability Guide for Logos, Contrast and Size",
             currentPage = "safety.html",
             content = safetyContent(),
             extraHead = """  <link rel="stylesheet" href="style.css">""",
@@ -1094,10 +1140,10 @@ internal fun buildDocsSite(
                 output.resolve("web/styled-qr-kmp-qrcode-web.mjs"),
             )
             val expected = expectedDocsSiteFiles().map { output.resolve(it) }.toSet()
-            val required = expected.filterNot { it.startsWith(output.resolve("web")) }
+            val required = (expected - setOf(output.resolve("sitemap.xml"))).filterNot { it.startsWith(output.resolve("web")) }
             // A complete P01 build predates the separate homepage design module.
             val previousLayout = expected - setOf(output.resolve("playground/home-design.mjs"))
-            require(files.containsAll(required) || files == previousLayout) {
+            require(files.containsAll(required) || (files + setOf(output.resolve("sitemap.xml"))) == previousLayout) {
                 "Refusing to overwrite unrecognized or incomplete site output: $output"
             }
             val unknown = files - expected - legacy
@@ -1172,9 +1218,13 @@ internal fun buildDocsSite(
     val story = QrCodeGenerator.encodeText(storyText, QrErrorCorrectionLevel.H)
     Files.writeString(output.resolve(storyFile), SvgQrRenderer.render(story, QrThemes.Minimal.createStyle()))
     Files.writeString(output.resolve(PLAYGROUND_ENTRY), playgroundModule, StandardCharsets.UTF_8)
+    val builderTitle = "QR Code Builder with Logo, SVG and PNG Export"
     val html = Files.readString(playgroundTemplate)
+        .replace("<title>QR Builder · Dalma QR</title>", "<title>$builderTitle · Dalma QR</title>")
+        .replace("</head>", pageMetadata("playground.html", builderTitle) + "\n</head>")
         .replace("""data-gallery="../gallery/"""", """data-gallery="gallery/" data-story="${escapeHtml(storyText)}"""")
     Files.writeString(output.resolve("playground.html"), html, StandardCharsets.UTF_8)
+    Files.writeString(output.resolve("sitemap.xml"), siteMapXml(), StandardCharsets.UTF_8)
 }
 
 fun main(args: Array<String>) {

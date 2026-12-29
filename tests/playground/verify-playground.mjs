@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { parseSettings, portable, readHash, styleHash, withSettings } from "../../build/docs-site/playground/config-file.mjs";
+import { homeConfig, presetState, setGradient } from "../../build/docs-site/playground/home-design.mjs";
 import { createHistory } from "../../build/docs-site/playground/history.mjs";
 import { generateExample } from "../../build/docs-site/playground/codegen/index.mjs";
 import { tokenizeExample } from "../../build/docs-site/playground/highlight.mjs";
@@ -201,6 +202,57 @@ assert.match(overlap.advice, /function pattern/);
 assert.equal(checkLogo("a", null), null);
 console.log("Logo impact and placement guidance: PASS");
 console.log("Logo layout and Web export options: PASS");
+
+// Use the actual homepage presets, including independent frame and center shapes.
+{
+  const home = await readFile("build/docs-site/index.html", "utf8");
+  const content = home.match(/data-content="([^"]+)"/)[1];
+  const buttons = [...home.matchAll(/<button[^>]+data-file="playground\/home-[^>]+>/g)];
+  assert.equal(buttons.length, 4);
+  const presets = buttons.map(([tag]) => {
+    const data = Object.fromEntries([...tag.matchAll(/data-([a-z]+)="([^"]+)"/g)].map(([, k, v]) => [k, v]));
+    return presetState(data, tag.match(/--c:(#[0-9a-f]{6})/i)[1]);
+  });
+  function checkLink(state, config) {
+    const shared = readHash(styleHash(state));
+    assert.ok(!("content" in shared) && !("image" in shared));
+    const asset = shared.builtinLogo === "dalma" ? { demo: true } : null;
+    assert.deepEqual(homeConfig(withSettings(state, shared, asset), content, dataUri), config);
+  }
+  for (const state of presets) {
+    const design = homeConfig(state, content, dataUri);
+    checkLink(state, design);
+    const normal = renderPreview(design, adapter, renderStyledQrSvg);
+    assert.ok(normal.svg?.includes(dataUri));
+    setGradient(state, true);
+    state.logo.asset = null;
+    const edited = homeConfig(state, content, dataUri);
+    const editedSvg = renderPreview(edited, adapter, renderStyledQrSvg).svg;
+    assert.ok(editedSvg && !editedSvg.includes(dataUri));
+    for (const platform of platforms) {
+      const code = generateExample(platform, edited).code;
+      assert.match(code, /foregroundGradient/);
+      assert.notEqual(code, generateExample(platform, design).code);
+    }
+    checkLink(state, edited);
+  }
+  const sample = presets[0];
+  setGradient(sample, false);
+  sample.logo.asset = { demo: true };
+  const assess = () => {
+    const config = homeConfig(sample, content, dataUri);
+    return createChecks(config, adapter, analyzeStyledQrScanability)(config.output, false);
+  };
+  sample.logo.size = "25";
+  const normal = assess();
+  assert.ok(normal.logoBudget.used <= normal.logoBudget.limit);
+  sample.logo.padding = "12";
+  const large = assess();
+  assert.ok(large.logoBudget.error && large.logoBudget.used > large.logoBudget.limit);
+  sample.logo.padding = "2";
+  assert.equal(assess().state, normal.state);
+  console.log("Home presets, platform code, Builder links and logo budget: PASS");
+}
 
 const unsafeGradient = createConfig({ ...base, gradient: { ...gradient, endColor: "#ffffff" } });
 assert.equal(renderPreview(unsafeGradient, adapter, renderStyledQrSvg).failed, true);

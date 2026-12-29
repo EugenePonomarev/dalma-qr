@@ -2,7 +2,7 @@
 
 > Part of the [Dalma QR documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
 
-The dependencies below target the upcoming Maven Central release. Follow [installation](installation.md#android-and-jvm) to select a published version and repository. Replace `<version>` in your module's `build.gradle.kts`.
+Follow the [Maven Central setup](installation.md#maven-central) and replace `<version>` with the Dalma QR version you use, for example `0.6.0`.
 
 ## Android View and XML
 

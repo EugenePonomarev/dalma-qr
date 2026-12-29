@@ -290,12 +290,12 @@ private fun homeContent(version: String): String = """
     <div class="hero">
       <div>
         <h1>QR codes<br>with <em>character.</em></h1>
-        <p>Create distinctive, scannable QR codes for Android, iOS and Web with one open-source library.</p>
+        <p>Design a branded QR code in your browser. Check for scanning issues, then copy a code example for Android, iOS or Web.</p>
         <div class="row">
           <a class="btn primary" href="playground.html" id="open-builder">Open QR Builder</a>
-          <a class="btn" href="getting-started.html">Get started</a>
+          <a class="btn" href="getting-started.html">Add to your app</a>
         </div>
-        <small>Open source · Kotlin Multiplatform · SVG &amp; PNG</small>
+        <small>Open source · MIT license · Local generation · SVG &amp; PNG</small>
       </div>
       <div class="art">
         <i></i><i></i><i></i>
@@ -309,9 +309,10 @@ private fun homeContent(version: String): String = """
 
     <section id="start" data-version="${escapeHtml(version)}">
       <div class="split">
-        <h2>Quick start</h2>
+        <h2>From design to code</h2>
       </div>
       <div>
+        <p>Choose your platform for a quick example. For code that matches your own design, open <a href="playground.html">QR Builder</a>.</p>
         <div class="row" id="tabs" role="group" aria-label="Platform" hidden>
           <button value="compose">Compose</button>
           <button value="android-view">Android View</button>
@@ -358,8 +359,8 @@ const result = renderStyledQrSvg("${GalleryPayloads.projectUrl}", options)</code
 
     <section class="duo" id="studio">
       <div>
-        <h2>Style every detail.</h2>
-        <p>Change the modules, corner markers and colors. Take the result into QR Builder to fine-tune it.</p>
+        <h2>Make it yours.</h2>
+        <p>Try different shapes, corner markers and colors. Continue in QR Builder to add your own logo or export an SVG or PNG.</p>
         <div id="controls" hidden>
           <fieldset><legend>Modules</legend>
             <div class="row" id="shapes">
@@ -391,20 +392,20 @@ const result = renderStyledQrSvg("${GalleryPayloads.projectUrl}", options)</code
     <section class="duo" id="safety-demo">
       <div class="canvas"><img id="proof" alt="Scanability example" src="gallery/theme-minimal.svg"></div>
       <div>
-        <h2>Designed to be scanned.</h2>
-        <p>Compare the same content with different contrast, clear space and logo sizes.</p>
+        <h2>Catch problems before you export.</h2>
+        <p>Compare two designs for the same link. See how contrast, the margin around the code and the size of the logo affect the results.</p>
         <div id="compare" class="row" role="group" aria-label="Scanability comparison" hidden>
           <button value="before">Before</button><button value="after">After</button>
         </div>
         <div id="measure" role="status"></div>
-        <p>These checks cannot guarantee scanning. Test the final image at its intended size.</p>
-        <a href="safety.html">Explore scanability checks →</a>
+        <p>QR Builder also checks pixels per module at your PNG export size. Always test the final image on real devices at its intended size.</p>
+        <a href="safety.html">See how the checks work →</a>
       </div>
     </section>
 
     <section>
       <div class="split">
-        <h2>Made with Dalma QR</h2>
+        <h2>Find a style that fits your product.</h2>
         <a class="btn" href="gallery.html">View all ${GalleryCatalog.recipes.size} examples</a>
       </div>
       <div class="tiles">
@@ -467,16 +468,16 @@ const result = renderStyledQrSvg("${GalleryPayloads.projectUrl}", options)</code
     <section class="features">
       <h2>Built for developers.</h2>
       <div>
-        <div><h3>One shared engine</h3><p>Use the same styling model across Android, iOS and the web.</p></div>
-        <div><h3>Local processing</h3><p>Generate codes in your app or browser without uploading the content.</p></div>
-        <div><h3>SVG and PNG</h3><p>Keep artwork scalable or export a bitmap with whole pixels per module.</p></div>
-        <div><h3>Open source</h3><p>Inspect the renderer and tests on <a href="https://github.com/EugenePonomarev/dalma-qr">GitHub ↗</a>.</p></div>
+        <div><h3>Code for your design</h3><p>Copy a Kotlin, Swift, JavaScript or TypeScript example based on your settings.</p></div>
+        <div><h3>Pre-export checks</h3><p>Check contrast across a gradient and see how much error correction capacity a logo uses.</p></div>
+        <div><h3>One shared engine</h3><p>Use the same themes and styling rules across Android, iOS and Web. See <a href="https://github.com/EugenePonomarev/dalma-qr/blob/main/docs/parity.md">how we test them</a>.</p></div>
+        <div><h3>Local generation</h3><p>Generate QR codes in your app or browser without sending the content to a server.</p></div>
       </div>
     </section>
     <section class="end">
       <h2>Every spot in its place.</h2>
       <div class="row"><a class="btn primary" href="playground.html">Open QR Builder</a>
-        <a class="btn" href="getting-started.html">Read the documentation</a>
+        <a class="btn" href="getting-started.html">Add to your app</a>
       </div>
     </section>
     <dialog aria-label="QR preview">
@@ -630,7 +631,7 @@ private fun gettingStartedContent(version: String): String = """
         Choose your platform, add the library and start with a shared theme.
       </p>
       <p class="version-note">
-        Examples target the upcoming release <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/${escapeHtml(version)}">${escapeHtml(version)}</a>.
+        Examples for Dalma QR <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/${escapeHtml(version)}">${escapeHtml(version)}</a>.
       </p>
       
     </section>
@@ -646,32 +647,29 @@ private fun gettingStartedContent(version: String): String = """
         <p class="eyebrow">01 / ANDROID &amp; KOTLIN</p>
         <h2 id="android">Add the shared engine.<a class="heading-anchor" href="#android" aria-label="Link to this section">#</a></h2>
         <p>
-          Add JitPack to the dependency repositories in
+          Use Google’s Maven repository and Maven Central in
           <code>settings.gradle.kts</code>:
         </p>
         <pre data-language="kts"><code>dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven("https://jitpack.io")
     }
 }</code></pre>
 
-                <p>JitPack builds a public tag on the first request; the first resolution can take a few minutes.</p>
-
         <h3 id="android-modules">Choose the Android module<a class="heading-anchor" href="#android-modules" aria-label="Link to this section">#</a></h3>
-        <p>Pick the artifact that matches how you render the QR:</p>
+        <p>Add one dependency to your module’s <code>build.gradle.kts</code>. The Compose module includes the View adapter and core.</p>
         <p><code>dalma-qr-core</code> — Encoding + SVG/Bitmap output; bring your own UI.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-core:${escapeHtml(version)}")
+    implementation("io.github.eugeneponomarev:dalma-qr-core:${escapeHtml(version)}")
 }</code></pre>
         <p><code>dalma-qr-android-view</code> — StyledQrView for XML layouts and imperative View code.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-android-view:${escapeHtml(version)}")
+    implementation("io.github.eugeneponomarev:dalma-qr-android-view:${escapeHtml(version)}")
 }</code></pre>
         <p><code>dalma-qr-compose</code> — StyledQrCode composable; includes the View adapter and Compose UI.</p>
         <pre data-language="kts"><code>dependencies {
-    implementation("com.github.EugenePonomarev.dalma-qr:dalma-qr-compose:${escapeHtml(version)}")
+    implementation("io.github.eugeneponomarev:dalma-qr-compose:${escapeHtml(version)}")
 }</code></pre>
 
         <p>The example below uses dalma-qr-core.</p>
@@ -687,7 +685,7 @@ val svg = SvgQrRenderer.render(qrCode, style)</code></pre>
 
         <p>
           Building an Android interface? See the
-          <a href="https://github.com/EugenePonomarev/dalma-qr#ui-components">
+          <a href="https://github.com/EugenePonomarev/dalma-qr/blob/main/docs/android.md">
             View and Compose examples
           </a>.
         </p>
@@ -714,7 +712,7 @@ let image = renderer.render(
         <p>
           If rendering returns <code>nil</code>, inspect
           <code>renderer.lastRenderError</code>. See the
-          <a href="https://github.com/EugenePonomarev/dalma-qr#ios-uikit-and-swiftui">
+          <a href="https://github.com/EugenePonomarev/dalma-qr/blob/main/docs/ios.md">
             UIKit and SwiftUI guide
           </a>
           for integration examples.
@@ -732,7 +730,7 @@ let image = renderer.render(
       <div class="docs-section">
         <p class="eyebrow">03 / WEB</p>
         <h2 id="web">Generate SVG in the browser.<a class="heading-anchor" href="#web" aria-label="Link to this section">#</a></h2>
-        <p>After npm publication, install the ES module:</p>
+        <p>Install the ES module from npm.</p>
         <pre data-language="bash"><code>npm install dalma-qr@${escapeHtml(version)}</code></pre>
 
         <p>Create options and render a themed QR:</p>
@@ -760,7 +758,7 @@ if (result.svg != null) {
         <p>
           The result can also represent empty input without an SVG or error.
           For a complete browser example, see the
-          <a href="https://github.com/EugenePonomarev/dalma-qr#web--npm">
+          <a href="https://github.com/EugenePonomarev/dalma-qr/blob/main/docs/web.md">
             Web quick start
           </a>.
         </p>
@@ -1016,10 +1014,13 @@ internal fun buildDocsSite(
 
     val pages = linkedMapOf(
         "index.html" to sitePage(
-            title = "QR codes with character",
+            title = "Styled QR codes for Kotlin, Android, iOS and Web",
             currentPage = "index.html",
             content = homeContent(version),
-            extraHead = """  <link rel="stylesheet" href="playground/home.css">""",
+            extraHead = """
+                <meta name="description" content="Design a branded QR code in your browser. Check contrast and logo placement, export SVG or PNG, and copy a code example for Android, iOS or Web.">
+                <link rel="stylesheet" href="playground/home.css">
+            """.trimIndent(),
             footer = homeFooter(version),
         ),
         "gallery.html" to sitePage(

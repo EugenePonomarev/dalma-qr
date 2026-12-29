@@ -461,7 +461,7 @@
         </p>
 
         <details class="scanability" id="checks">
-          <summary>Scanability report <span id="check-state" data-state="Unavailable">Unavailable</span></summary>
+          <summary>Pre-export checks <span id="check-state" data-state="Unavailable">Unavailable</span></summary>
           <div id="measurements"></div>
           <details id="diagnostics">
             <summary>Technical details</summary>
@@ -532,7 +532,7 @@
       if (engineStatus.textContent !== loadingMessage) return;
       engineStatus.classList.add("error");
       engineStatus.textContent = "Unable to load the QR engine. Reload the page or try again later.";
-      document.getElementById("scanability-result").textContent = "Scanability checks unavailable.";
+      document.getElementById("scanability-result").textContent = "Pre-export checks unavailable.";
       document.getElementById("download").disabled = true;
       document.getElementById("copy-code").disabled = true;
     }, { once: true });

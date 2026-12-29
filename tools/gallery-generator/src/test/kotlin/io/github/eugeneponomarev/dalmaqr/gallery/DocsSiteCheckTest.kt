@@ -75,6 +75,26 @@ class DocsSiteCheckTest {
     }
 
     @Test
+    fun rebuildUpgradesCompleteP01Site() = withSite(beforeBuild = { site, generate ->
+        generate()
+        Files.delete(site.resolve("playground/home-design.mjs"))
+    }) { site ->
+        checkDocsSite(site)
+    }
+
+    @Test
+    fun incompleteP01SiteIsLeftIntact() = withSite(beforeBuild = { site, generate ->
+        generate()
+        val module = site.resolve("playground/home-design.mjs")
+        val page = site.resolve("gallery.html")
+        Files.delete(module)
+        Files.delete(page)
+        assertFailsWith<IllegalArgumentException> { generate() }
+        assertTrue(!Files.exists(module) && !Files.exists(page))
+        Files.writeString(page, "restore previous layout")
+    }) { site -> checkDocsSite(site) }
+
+    @Test
     fun unrelatedOutputIsLeftIntact() = withSite(beforeBuild = { site, generate ->
         Files.createDirectories(site)
         val index = site.resolve("index.html")

@@ -114,6 +114,7 @@ private val copiedAssets = listOf(
     "playground/docs.mjs",
     "playground/appearance.js",
     "playground/home.mjs",
+    "playground/home-design.mjs",
     "playground/home.css",
     "playground/gallery.mjs",
     "playground/gallery.css",
@@ -308,24 +309,53 @@ private fun homeContent(version: String): String = """
     </div>
 
     <section id="start" data-version="${escapeHtml(version)}">
-      <div class="split">
-        <h2>From design to code</h2>
-      </div>
-      <div>
-        <p>Choose your platform for a quick example. For code that matches your own design, open <a href="playground.html">QR Builder</a>.</p>
-        <div class="row" id="tabs" role="group" aria-label="Platform" hidden>
-          <button value="compose">Compose</button>
-          <button value="android-view">Android View</button>
-          <button value="ios">UIKit</button>
-          <button value="swiftui">SwiftUI</button>
-          <button value="web">JavaScript</button>
-          <button value="typescript">TypeScript</button>
-          <button value="android">Kotlin</button>
+      <h2>From design to code</h2>
+      <p id="demo-intro">Start with a platform example or open QR Builder to customize a design.</p>
+      <div class="showcase">
+        <div id="studio">
+          <div class="canvas"><img id="live" alt="QR code linking to the Dalma QR website" src="gallery/theme-fintech.svg"></div>
+          <div id="controls" hidden>
+            <fieldset><legend>Modules</legend>
+              <div class="row" id="shapes">
+                <button value="rounded-square">Rounded</button><button value="square">Square</button>
+                <button value="circle">Circle</button><button value="diamond">Diamond</button>
+              </div>
+            </fieldset>
+            <fieldset><legend>Corner markers</legend>
+              <div class="row" id="frames">
+                <button value="rounded-square">Rounded</button><button value="square">Square</button>
+                <button value="circle">Circle</button>
+                <button value="mixed" title="Rounded frame with a circular center">Mixed</button>
+              </div>
+            </fieldset>
+            <div class="row">
+              <fieldset><legend>Color</legend><div id="paint" class="row">
+                <button value="gradient">Gradient</button><button value="solid">Solid</button>
+              </div></fieldset>
+              <fieldset><legend>Logo</legend><div id="mark" class="row">
+                <button value="on">On</button><button value="off">Off</button>
+              </div></fieldset>
+            </div>
+          </div>
+          <p role="status" id="demo-status"></p>
+          <a class="btn primary" id="continue" href="playground.html#theme=fintech">Continue in QR Builder →</a>
         </div>
-      </div>
-      <div class="snippet">
-        <button id="copy-start" hidden>Copy</button>
-        <pre tabindex="0"><code id="compose">StyledQrCode(
+        <div class="examples">
+          <div class="row" id="tabs" role="group" aria-label="Platform" hidden>
+            <button value="compose">Compose</button>
+            <button value="android-view">Android View</button>
+            <button value="ios">UIKit</button>
+            <button value="swiftui">SwiftUI</button>
+            <button value="web">JavaScript</button>
+            <button value="typescript">TypeScript</button>
+            <button value="android">Kotlin</button>
+          </div>
+          <div class="snippet">
+            <div class="code-bar">
+              <span id="demo-language">Kotlin · Compose</span>
+              <button id="copy-start" hidden>Copy code</button>
+            </div>
+            <pre tabindex="0" aria-label="Example code"><code id="compose">StyledQrCode(
     content = "${GalleryPayloads.projectUrl}",
     modifier = Modifier.size(240.dp),
     errorCorrection = QrErrorCorrectionLevel.H,
@@ -351,51 +381,33 @@ val svg = SvgQrRenderer.render(qr, QrThemes.Fintech.createStyle())</code><code i
 const options: StyledQrOptions = new StyledQrOptions()
 options.themeId = "fintech"
 const result = renderStyledQrSvg("${GalleryPayloads.projectUrl}", options)</code></pre>
-      </div>
-      <div class="row">
-        <a href="getting-started.html">Installation guide</a> · <a href="safety.html">Scan safety</a>
-      </div>
-    </section>
-
-    <section class="duo" id="studio">
-      <div>
-        <h2>Make it yours.</h2>
-        <p>Try different shapes, corner markers and colors. Continue in QR Builder to add your own logo or export an SVG or PNG.</p>
-        <div id="controls" hidden>
-          <fieldset><legend>Modules</legend>
-            <div class="row" id="shapes">
-              <button value="rounded-square">Rounded</button><button value="square">Square</button>
-              <button value="circle">Circle</button><button value="diamond">Diamond</button>
-            </div>
-          </fieldset>
-          <fieldset><legend>Corner markers</legend>
-            <div class="row" id="frames">
-              <button value="rounded-square">Rounded</button><button value="square">Square</button>
-              <button value="circle">Circle</button>
-            </div>
-          </fieldset>
+          </div>
+          <p id="demo-note"></p>
           <div class="row">
-            <fieldset><legend>Color</legend><div id="paint" class="row">
-              <button value="gradient">Gradient</button><button value="solid">Solid</button>
-            </div></fieldset>
-            <fieldset><legend>Logo</legend><div id="mark" class="row">
-              <button value="on">On</button><button value="off">Off</button>
-            </div></fieldset>
+            <a href="getting-started.html">Installation guide →</a>
+            <a id="logo-asset" href="playground/logo.png" download="dalma-logo.png" hidden>Download example logo</a>
           </div>
         </div>
-        <p role="status" id="demo-status"></p>
-        <a class="btn primary" id="continue" href="playground.html">Continue in QR Builder →</a>
       </div>
-      <div class="canvas"><img id="live" alt="Your styled QR code" src="gallery/linear-gradient.svg"></div>
     </section>
 
     <section class="duo" id="safety-demo">
-      <div class="canvas"><img id="proof" alt="Scanability example" src="gallery/theme-minimal.svg"></div>
+      <div class="canvas"><img id="proof" alt="QR code for the scanning checks" src="gallery/theme-minimal.svg">
+        <span id="proof-error" hidden>Reduce the logo size or padding to restore the preview.</span>
+      </div>
       <div>
         <h2>Catch problems before you export.</h2>
-        <p>Compare two designs for the same link. See how contrast, the margin around the code and the size of the logo affect the results.</p>
+        <p>Compare two designs for the same link. Increase the logo size or padding to see how much error correction the logo needs.</p>
         <div id="compare" class="row" role="group" aria-label="Scanability comparison" hidden>
           <button value="before">Before</button><button value="after">After</button>
+        </div>
+        <div id="impact" hidden>
+          <label for="demo-size">Logo size <output id="demo-percent" for="demo-size"></output></label>
+          <input id="demo-size" type="range" min="5" max="25" step="1" value="19">
+          <label for="demo-padding">Logo padding <output id="demo-padding-percent" for="demo-padding"></output></label>
+          <input id="demo-padding" type="range" min="0" max="12" step="1" value="2">
+          <label for="demo-budget">Most affected block <span id="demo-count"></span></label>
+          <progress id="demo-budget" max="1" value="0"></progress>
         </div>
         <div id="measure" role="status"></div>
         <p>QR Builder also checks pixels per module at your PNG export size. Always test the final image on real devices at its intended size.</p>
@@ -1083,7 +1095,9 @@ internal fun buildDocsSite(
             )
             val expected = expectedDocsSiteFiles().map { output.resolve(it) }.toSet()
             val required = expected.filterNot { it.startsWith(output.resolve("web")) }
-            require(files.containsAll(required)) {
+            // A complete P01 build predates the separate homepage design module.
+            val previousLayout = expected - setOf(output.resolve("playground/home-design.mjs"))
+            require(files.containsAll(required) || files == previousLayout) {
                 "Refusing to overwrite unrecognized or incomplete site output: $output"
             }
             val unknown = files - expected - legacy

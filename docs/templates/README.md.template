@@ -19,7 +19,7 @@ Check contrast and logo placement before exporting SVG or PNG. Your QR content s
 
 ## Add it to your app
 
-[Jetpack Compose](#jetpack-compose-on-android) · [Android Views](#android-and-jvm) · [iOS](#ios) · [Web](#web) · [Kotlin Core](#generate-an-svg-in-kotlin) · [Migrate from Styled QR KMP](docs/migration.md)
+[Jetpack Compose](#jetpack-compose-on-android) · [Android XML](https://eugeneponomarev.github.io/dalma-qr/getting-started.html#views) · [iOS](#ios) · [Web](#web) · [Kotlin Core](#generate-an-svg-in-kotlin) · [Migrate from Styled QR KMP](docs/migration.md)
 
 ### Jetpack Compose on Android
 
@@ -102,7 +102,7 @@ Download `DalmaQR.xcframework.zip` from the [release](https://github.com/EugeneP
 npm install dalma-qr@{{VERSION_NAME}}
 ```
 
-Generate the same Fintech theme in JavaScript or TypeScript. Replace the URL with your own content.
+In a browser project with a bundler, run this JavaScript or TypeScript module after the page body loads. Scan the image, then replace the URL with your own.
 
 ```javascript
 import { StyledQrOptions, renderStyledQrSvg } from "dalma-qr";
@@ -112,7 +112,12 @@ options.themeId = "fintech";
 
 const result = renderStyledQrSvg("https://eugeneponomarev.github.io/dalma-qr/", options);
 if (result.error != null) throw new Error(result.error.message);
-if (result.svg != null) console.log(result.svg);
+if (result.svg != null) {
+  const image = new Image(240, 240);
+  image.alt = "QR code for the Dalma QR website";
+  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(result.svg);
+  document.body.append(image);
+}
 ```
 
 [npm package](https://www.npmjs.com/package/dalma-qr/v/{{VERSION_NAME}}) · [JavaScript and TypeScript examples](docs/web.md)

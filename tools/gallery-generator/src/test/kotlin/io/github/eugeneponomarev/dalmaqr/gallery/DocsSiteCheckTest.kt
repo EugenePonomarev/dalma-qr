@@ -31,6 +31,22 @@ class DocsSiteCheckTest {
     }
 
     @Test
+    fun quickStartsShowPlatformOutput() = withSite { site ->
+        val page = Files.readString(site.resolve("getting-started.html"))
+        val nav = page.substringAfter("class=\"page-nav platform-nav\"").substringBefore("</nav>")
+        for (id in listOf("compose", "views", "jvm", "ios", "swiftui", "web", "typescript")) {
+            assertTrue("href=\"#$id\"" in nav && "id=\"$id\"" in page, "Missing platform: $id")
+        }
+        assertTrue("gallery/theme-fintech.svg" in page)
+        listOf(
+            "fun DalmaExample()", "app:qrContent=", "writeText(svg)",
+            "view.addSubview(imageView)", "StyledQrCodeView(content:",
+            "document.body.append(image)",
+        ).forEach { assertTrue(it in page, "Missing quick start: $it") }
+        assertTrue("document.body.append(image)" in page.substringBefore("id=\"web-png\""))
+    }
+
+    @Test
     fun generatedSitePassesChecks() = withSite { site ->
         checkDocsSite(site)
     }

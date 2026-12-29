@@ -661,3 +661,40 @@ h2:hover .heading-anchor, h3:hover .heading-anchor, .heading-anchor:focus-visibl
 .docs-demo label { font-weight: 600; color: var(--ink); }
 #demo-verdict { color: var(--muted, var(--ink)); font-size: 0.9rem; }
 @media (max-width: 640px) { .docs-demo { max-width: 100%; } }
+
+/* Quick start keeps the platform choices in normal document flow. */
+.page-nav.platform-nav {
+  position: static;
+  flex-wrap: wrap;
+  overflow: visible;
+  margin: 12px 0 24px;
+  scroll-margin-top: 16px;
+}
+.platform-nav a { min-height: 44px; display: inline-flex; align-items: center; }
+.quick-start { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.quick-start .docs-content { min-width: 0; width: 100%; }
+.quick-start .docs-section { padding-top: 0; }
+.quick-start [hidden] { display: none; }
+.quick-preview {
+  align-self: start;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  text-align: center;
+}
+.quick-preview img {
+  display: block;
+  width: min(100%, 200px);
+  height: auto;
+  margin: 0 auto 18px;
+  border-radius: 12px;
+  background: white;
+}
+.quick-preview p { font-size: .95rem; line-height: 1.5; }
+@media (min-width: 1024px) {
+  .quick-start { grid-template-columns: minmax(0, 1fr) 270px; }
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  .quick-preview { position: sticky; top: 24px; }
+}

@@ -20,7 +20,9 @@ function initDocs() {
   const announce = createLiveRegion();
   const blocks = enhanceCodeBlocks(announce);
   const highlighted = enhanceHighlight(blocks);
-  initScrollSpy(reduceMotion, highlighted);
+  const platforms = document.querySelector(".platform-nav");
+  if (platforms) initPlatforms(platforms);
+  else initScrollSpy(reduceMotion, highlighted);
 }
 
 /* --- aria-live status region ---------------------------------------------- */
@@ -280,4 +282,43 @@ function initScrollSpy(reduceMotion, highlighted) {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => pickActive());
   }
+}
+function initPlatforms(nav) {
+  const links = [...nav.querySelectorAll("a")];
+  const panels = document.querySelectorAll(".quick-start [data-platforms]");
+  const aliases = new Map([
+    ["android", "compose"], ["android-modules", "compose"], ["web-png", "web"],
+  ]);
+
+  function select() {
+    const id = location.hash.slice(1);
+    const key = aliases.get(id) || id;
+    const current = links.find(link => link.hash.slice(1) === key) || links[0];
+    for (const link of links) {
+      if (link === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+    for (const pre of document.querySelectorAll('.quick-start pre[data-language="js"]')) {
+      const label = pre.closest(".code-frame")?.querySelector(".code-lang");
+      if (label) label.textContent = current.hash === "#typescript" ? "TS" : "JS";
+    }
+    for (const panel of panels) {
+      panel.hidden = !panel.dataset.platforms.split(" ").includes(current.hash.slice(1));
+    }
+    if (id === "web-png") document.getElementById(id)?.scrollIntoView();
+    else if (id && (aliases.has(id) || current.hash.slice(1) === id)) {
+      nav.scrollIntoView({ block: "start" });
+    }
+  }
+
+  for (const link of links) {
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      select();
+    });
+  }
+  window.addEventListener("hashchange", select);
+  select();
 }

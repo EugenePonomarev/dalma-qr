@@ -687,7 +687,7 @@ private fun gettingStartedContent(version: String): String = """
       <p class="eyebrow">GETTING STARTED</p>
       <h1>From dependency<br>to your first QR.</h1>
       <p class="lead">
-        Choose your platform, add the library and start with a shared theme.
+        Choose your platform and run the example. Scan the QR code to open this site, then replace the sample URL with your own.
       </p>
       <p class="version-note">
         Examples for Dalma QR <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/${escapeHtml(version)}">${escapeHtml(version)}</a>.
@@ -695,16 +695,21 @@ private fun gettingStartedContent(version: String): String = """
       
     </section>
 
-    <nav class="page-nav" aria-label="Choose a platform">
-        <a href="#android">Android &amp; Kotlin</a>
-        <a href="#ios">iOS</a>
-        <a href="#web">Web / npm</a>
-      </nav>
+    <nav class="page-nav platform-nav" aria-label="Choose a platform">
+      <a href="#compose">Compose</a>
+      <a href="#views">Android View</a>
+      <a href="#jvm">Kotlin/JVM</a>
+      <a href="#ios">UIKit</a>
+      <a href="#swiftui">SwiftUI</a>
+      <a href="#web">JavaScript</a>
+      <a href="#typescript">TypeScript</a>
+    </nav>
 
+    <div class="quick-start">
     <section class="prose docs-content">
-      <div class="docs-section">
-        <p class="eyebrow">01 / ANDROID &amp; KOTLIN</p>
-        <h2 id="android">Add the shared engine.<a class="heading-anchor" href="#android" aria-label="Link to this section">#</a></h2>
+      <div class="docs-section" data-platforms="compose views jvm">
+        <p class="eyebrow">ANDROID &amp; KOTLIN</p>
+        <h2 id="android">Set up Gradle.<a class="heading-anchor" href="#android" aria-label="Link to this section">#</a></h2>
         <p>
           Use Google’s Maven repository and Maven Central in
           <code>settings.gradle.kts</code>:
@@ -716,33 +721,62 @@ private fun gettingStartedContent(version: String): String = """
     }
 }</code></pre>
 
-        <h3 id="android-modules">Choose the Android module<a class="heading-anchor" href="#android-modules" aria-label="Link to this section">#</a></h3>
-        <p>Add one dependency to your module’s <code>build.gradle.kts</code>. The Compose module includes the View adapter and core.</p>
-        <p><code>dalma-qr-core</code> — Encoding + SVG/Bitmap output; bring your own UI.</p>
-        <pre data-language="kts"><code>dependencies {
-    implementation("io.github.eugeneponomarev:dalma-qr-core:${escapeHtml(version)}")
-}</code></pre>
-        <p><code>dalma-qr-android-view</code> — StyledQrView for XML layouts and imperative View code.</p>
-        <pre data-language="kts"><code>dependencies {
-    implementation("io.github.eugeneponomarev:dalma-qr-android-view:${escapeHtml(version)}")
-}</code></pre>
-        <p><code>dalma-qr-compose</code> — StyledQrCode composable; includes the View adapter and Compose UI.</p>
+        <h3 id="android-modules">Install the dependency<a class="heading-anchor" href="#android-modules" aria-label="Link to this section">#</a></h3>
+        <p>Add one dependency to your module’s <code>build.gradle.kts</code>, then sync Gradle.</p>
+        <div data-platforms="compose">
+        <h3 id="compose">Jetpack Compose<a class="heading-anchor" href="#compose" aria-label="Link to this section">#</a></h3>
         <pre data-language="kts"><code>dependencies {
     implementation("io.github.eugeneponomarev:dalma-qr-compose:${escapeHtml(version)}")
 }</code></pre>
+        <p>Paste this into a Kotlin file after the package declaration. Call <code>DalmaExample()</code> inside your screen’s composable.</p>
+        <pre data-language="kotlin"><code>import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.eugeneponomarev.dalmaqr.compose.StyledQrCode
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 
-        <p>The example below uses dalma-qr-core.</p>
-        <a class="text-link" href="playground.html#theme=fintech">Open in QR Builder →</a>
-        <p>Encode text, choose a theme and render an SVG:</p>
+@Composable
+fun DalmaExample() {
+    StyledQrCode(
+        content = "${GalleryPayloads.projectUrl}",
+        modifier = Modifier.size(240.dp),
+        style = QrThemes.Fintech.createStyle(),
+    )
+}</code></pre>
+        </div>
+        <div data-platforms="views">
+        <h3 id="views">Android Views and XML<a class="heading-anchor" href="#views" aria-label="Link to this section">#</a></h3>
+        <pre data-language="kts"><code>dependencies {
+    implementation("io.github.eugeneponomarev:dalma-qr-android-view:${escapeHtml(version)}")
+}</code></pre>
+        <p>Place this view inside a visible layout, for example a FrameLayout. Replace <code>app:qrContent</code> with your link.</p>
+        <pre data-language="xml"><code>&lt;io.github.eugeneponomarev.dalmaqr.android.StyledQrView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="240dp"
+    android:layout_height="240dp"
+    app:qrContent="${GalleryPayloads.projectUrl}" /&gt;</code></pre>
+        <p>Run the app and scan the code. The sample link opens the Dalma QR website.</p>
+        </div>
+        <div data-platforms="jvm">
+        <h3 id="jvm">Kotlin / JVM<a class="heading-anchor" href="#jvm" aria-label="Link to this section">#</a></h3>
+        <p>For a standalone Kotlin/JVM app, add core and run this file. It writes <code>qr.svg</code> in the working directory, replacing any existing file with that name.</p>
+        <pre data-language="kts"><code>dependencies {
+    implementation("io.github.eugeneponomarev:dalma-qr-core:${escapeHtml(version)}")
+}</code></pre>
         <pre data-language="kotlin"><code>import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
 import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer
 import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
 
-val qrCode = QrCodeGenerator.encodeText("${GalleryPayloads.projectUrl}")
-val style = QrThemes.Fintech.createStyle()
-val svg = SvgQrRenderer.render(qrCode, style)</code></pre>
-
-        <p>
+fun main() {
+    val qrCode = QrCodeGenerator.encodeText("${GalleryPayloads.projectUrl}")
+    val style = QrThemes.Fintech.createStyle()
+    val svg = SvgQrRenderer.render(qrCode, style)
+    java.io.File("qr.svg").writeText(svg)
+}</code></pre>
+        </div>
+        <p data-platforms="compose views">
           Building an Android interface? See the
           <a href="https://github.com/EugenePonomarev/dalma-qr/blob/main/docs/android.md">
             View and Compose examples
@@ -750,24 +784,39 @@ val svg = SvgQrRenderer.render(qrCode, style)</code></pre>
         </p>
       </div>
 
-      <div class="docs-section">
-        <p class="eyebrow">02 / iOS</p>
+      <div class="docs-section" data-platforms="ios swiftui">
+        <p class="eyebrow">iOS</p>
         <h2 id="ios">Render a native image.<a class="heading-anchor" href="#ios" aria-label="Link to this section">#</a></h2>
         <p>
-          Download <code>DalmaQR.xcframework.zip</code> from a GitHub
-          Release. Add the extracted framework to your Xcode target and
+          Download <a href="https://github.com/EugenePonomarev/dalma-qr/releases/download/${escapeHtml(version)}/DalmaQR.xcframework.zip">DalmaQR.xcframework.zip</a>. Add the extracted framework to your Xcode target and
           import <code>DalmaQR</code>.
         </p>
+        <div data-platforms="ios">
+        <p>For UIKit, add this file to your target and present <code>QRExampleViewController()</code> from an existing screen.</p>
         <pre data-language="swift"><code>import UIKit
 import DalmaQR
 
-let renderer = StyledQrImageRenderer()
-renderer.content = "${GalleryPayloads.projectUrl}"
-
-let image = renderer.render(
-    sizePoints: 240,
-    scale: 0
-)</code></pre>
+final class QRExampleViewController: UIViewController {
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .white
+        let renderer = StyledQrImageRenderer()
+        renderer.content = "${GalleryPayloads.projectUrl}"
+        let imageView = UIImageView(image: renderer.render(sizePoints: 240, scale: 0))
+        imageView.frame = CGRect(x: 0, y: 0, width: 240, height: 240)
+        imageView.center = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+        imageView.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin,
+                                     .flexibleTopMargin, .flexibleBottomMargin]
+        view.addSubview(imageView)
+    }
+}</code></pre>
+        </div>
+        <div data-platforms="swiftui">
+        <h3 id="swiftui">SwiftUI<a class="heading-anchor" href="#swiftui" aria-label="Link to this section">#</a></h3>
+        <p>Add <a href="https://github.com/EugenePonomarev/dalma-qr/blob/${escapeHtml(version)}/examples/ios/StyledQrCodeView.swift">StyledQrCodeView.swift</a> to your app target. Use this view inside <code>body</code>.</p>
+        <pre data-language="swift"><code>StyledQrCodeView(content: "${GalleryPayloads.projectUrl}")
+    .frame(width: 240, height: 240)</code></pre>
+        </div>
         <p>
           If rendering returns <code>nil</code>, inspect
           <code>renderer.lastRenderError</code>. See the
@@ -786,13 +835,14 @@ let image = renderer.render(
         </details>
       </div>
 
-      <div class="docs-section">
-        <p class="eyebrow">03 / WEB</p>
+      <div class="docs-section" data-platforms="web typescript">
+        <p class="eyebrow">WEB</p>
         <h2 id="web">Generate SVG in the browser.<a class="heading-anchor" href="#web" aria-label="Link to this section">#</a></h2>
-        <p>Install the ES module from npm.</p>
+        <p id="typescript">Install the ES module from npm.</p>
         <pre data-language="bash"><code>npm install dalma-qr@${escapeHtml(version)}</code></pre>
 
-        <p>Create options and render a themed QR:</p>
+        <p data-platforms="web">Use the JavaScript entry file in a bundled browser app. Run the example after the page body loads.</p>
+        <p data-platforms="typescript">Use a <code>.ts</code> entry file with DOM types and a browser bundler. The examples use type inference. Run them after the page body loads.</p>
         <pre data-language="js"><code>import {
   StyledQrOptions,
   renderStyledQrSvg,
@@ -812,7 +862,10 @@ if (result.error != null) {
 }
 
 if (result.svg != null) {
-  console.log(result.svg);
+  const image = new Image(240, 240);
+  image.alt = "QR code for the Dalma QR website";
+  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(result.svg);
+  document.body.append(image);
 }</code></pre>
         <p>
           The result can also represent empty input without an SVG or error.
@@ -859,6 +912,14 @@ if (png.dataUri != null) {
         </p>
       </div>
     </section>
+
+      <aside class="quick-preview">
+        <img src="gallery/theme-fintech.svg" width="200" height="200" alt="Fintech theme QR code linking to the Dalma QR website">
+        <strong>Scan the Fintech example</strong>
+        <p>All examples open this site. The style depends on the platform example.</p>
+        <a class="text-link" href="playground.html#theme=fintech">Customize in QR Builder →</a>
+      </aside>
+    </div>
 
     <section class="docs-next">
       <div>

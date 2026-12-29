@@ -14,8 +14,9 @@ private val SITE_PAGES = listOf(
     "safety.html",
 )
 
+// HTML attributes follow whitespace. A JavaScript example can contain image.src = "...".
 private val LINK_ATTRIBUTE = Regex(
-    "\\b(?:href|src)\\s*=\\s*\"([^\"]*)\"",
+    "(?<=\\s)(?:href|src)\\s*=\\s*\"([^\"]*)\"",
     RegexOption.IGNORE_CASE,
 )
 
@@ -248,7 +249,7 @@ private fun docsContentRegion(html: String): String? {
 }
 
 internal fun docsUxViolations(page: String, html: String): List<String> = buildList {
-    val allowed = setOf("kotlin", "kts", "swift", "js", "bash", "ruby")
+    val allowed = setOf("kotlin", "kts", "swift", "js", "bash", "ruby", "xml")
     docsUxPreTag.findAll(html).forEachIndexed { i, m ->
         val lang = docsUxLangAttr.find(m.value)?.groupValues?.get(1)
         when {

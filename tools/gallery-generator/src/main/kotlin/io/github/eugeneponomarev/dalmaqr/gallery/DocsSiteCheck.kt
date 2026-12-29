@@ -258,7 +258,7 @@ internal fun docsUxViolations(page: String, html: String): List<String> = buildL
 }
 
 internal fun gettingStartedContentViolations(html: String): List<String> = buildList {
-    val artifacts = Regex("""com\.github\.EugenePonomarev\.dalma-qr:dalma-qr-(core|android-view|compose):""")
+    val artifacts = Regex("""io\.github\.eugeneponomarev:dalma-qr-(core|android-view|compose):""")
         .findAll(html).map { it.groupValues[1] }.toSet()
     if (artifacts != setOf("core", "android-view", "compose")) {
         add("getting-started.html: missing Android module choice")

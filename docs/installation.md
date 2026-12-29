@@ -8,24 +8,20 @@ The 0.6.0 examples use the new Dalma QR names. See the [migration guide](migrati
 
 ### Maven Central
 
-A GitHub release may appear
-before the corresponding Maven Central publication.
-Check the [Maven Central listing](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core)
-for the version you need. If it is missing, use JitPack or wait for publication.
-
-Keep `google()` and `mavenCentral()` in `settings.gradle.kts`. Replace `<version>`
-with a published Central version and choose **one** dependency:
+Add `google()` and `mavenCentral()` to the dependency repositories in `settings.gradle.kts`.
+Choose **one** module from [Maven Central](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core).
+The examples use version `0.6.0`.
 
 ```kotlin
 dependencies {
     // Compose includes the View adapter and core.
-    implementation("io.github.eugeneponomarev:dalma-qr-compose:<version>")
+    implementation("io.github.eugeneponomarev:dalma-qr-compose:0.6.0")
 
     // For XML or View code without Compose, use this instead.
-    // implementation("io.github.eugeneponomarev:dalma-qr-android-view:<version>")
+    // implementation("io.github.eugeneponomarev:dalma-qr-android-view:0.6.0")
 
     // For encoding, decoding and SVG on JVM or Android, use core alone.
-    // implementation("io.github.eugeneponomarev:dalma-qr-core:<version>")
+    // implementation("io.github.eugeneponomarev:dalma-qr-core:0.6.0")
 }
 ```
 
@@ -63,8 +59,7 @@ dependencies {
 }
 ```
 
-Use a verified Dalma QR tag (0.6.0 or later) in place of `<version>`. JitPack builds a public tag on the
-first request; its status page is linked from the repository's README badge after the first release.
+Replace `<version>` with a tag that has a successful [JitPack build](https://jitpack.io/#EugenePonomarev/dalma-qr).
 
 ## Native iOS
 

@@ -1,6 +1,6 @@
 # Migrating to Dalma QR 0.6.0
 
-This guide covers the move from Styled QR KMP. Upgrade when the artifacts for your platform are available. The Kotlin package and iOS module changes require rebuilding consumers.
+This guide covers the move from Styled QR KMP. The Kotlin package and iOS module changes require rebuilding consumers.
 
 ## Android and JVM
 

@@ -1,8 +1,13 @@
 # Positioning
 
-Create distinctive, scannable QR codes for Android, iOS and Web.
+Design a branded QR code in your browser, check for scanning issues and copy a code example for Android, iOS or Web.
 
-## Three hooks
+## From design to code
+
+Start with a [gallery example](https://eugeneponomarev.github.io/dalma-qr/gallery.html) and customize it in QR Builder.
+Export SVG or PNG for a fixed image, or copy a platform example to generate a QR code for each new link in your app.
+
+## How it works
 
 ### 1. Safety contract + scanability report
 

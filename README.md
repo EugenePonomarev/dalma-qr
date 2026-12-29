@@ -2,22 +2,104 @@
 
 <a href="https://eugeneponomarev.github.io/dalma-qr/"><img src="docs/assets/hero.png" width="100%" alt="Dalma QR — Every spot in its place. Android, iOS and Web. Scan to explore the gallery and builder."></a>
 
-Create distinctive, scannable QR codes for Android, iOS and Web.
-Try a theme, add your logo and check contrast before exporting a PNG or SVG.
+Design a branded QR code in your browser, check for scanning issues and copy a code example for Android, iOS or Web.
 
-[Open the QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html) · [Explore the gallery](https://eugeneponomarev.github.io/dalma-qr/gallery.html) · [Installation](docs/installation.md) · [Migration guide](docs/migration.md)
+**[Open QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html) · [Explore 18 examples](https://eugeneponomarev.github.io/dalma-qr/gallery.html) · [Install](#install) · [Docs](https://eugeneponomarev.github.io/dalma-qr/getting-started.html)**
 
 <p align="center">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/EugenePonomarev/dalma-qr"></a>
-  <a href="https://github.com/EugenePonomarev/dalma-qr/releases"><img alt="Release tag" src="https://img.shields.io/github/v/tag/EugenePonomarev/dalma-qr?label=release"></a>
-  <a href="https://jitpack.io/#EugenePonomarev/dalma-qr"><img alt="JitPack" src="https://jitpack.io/v/EugenePonomarev/dalma-qr.svg"></a>
+  <a href="https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core"><img alt="Maven Central" src="https://img.shields.io/maven-central/v/io.github.eugeneponomarev/dalma-qr-core"></a>
   <a href="https://www.npmjs.com/package/dalma-qr"><img alt="npm" src="https://img.shields.io/npm/v/dalma-qr"></a>
+  <a href="https://github.com/EugenePonomarev/dalma-qr/releases"><img alt="Release tag" src="https://img.shields.io/github/v/tag/EugenePonomarev/dalma-qr?label=release"></a>
   <a href="https://github.com/EugenePonomarev/dalma-qr/actions/workflows/verify.yml"><img alt="Verify" src="https://github.com/EugenePonomarev/dalma-qr/actions/workflows/verify.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/EugenePonomarev/dalma-qr"></a>
 </p>
 
-> **0.6.0** — These examples use the Dalma QR package names. Check availability for your platform before installing. For earlier versions, use the README at the corresponding Git tag.
+## Add it to your app
 
-## Generate an SVG in Kotlin
+[Android Views](docs/android.md) · [iOS](#ios) · [Web](#web) · [Kotlin Core](#generate-an-svg-in-kotlin) · [Migrate from Styled QR KMP](docs/migration.md)
+
+### Jetpack Compose on Android
+
+Add the Compose dependency from Maven Central to your app’s `build.gradle.kts`.
+
+```kotlin
+dependencies {
+    implementation("io.github.eugeneponomarev:dalma-qr-compose:0.6.0")
+}
+```
+
+Call `StyledQrCode` inside a composable. Scan the preview to open the Dalma QR website.
+
+```kotlin
+StyledQrCode(
+    content = "https://eugeneponomarev.github.io/dalma-qr/",
+    modifier = Modifier.size(240.dp),
+    style = QrThemes.Fintech.createStyle(),
+)
+```
+
+<a href="https://eugeneponomarev.github.io/dalma-qr/playground.html#theme=fintech"><img width="180" height="180" src="docs/gallery/theme-fintech.svg" alt="Fintech QR code linking to the Dalma QR website"></a>
+
+[Customize Fintech in QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html#theme=fintech)
+
+<details>
+<summary>Compose imports</summary>
+
+```kotlin
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.eugeneponomarev.dalmaqr.compose.StyledQrCode
+import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
+```
+
+</details>
+
+## Why Dalma QR
+
+| Feature | What you can do |
+| --- | --- |
+| Design to code | Adjust a theme in [QR Builder](https://eugeneponomarev.github.io/dalma-qr/playground.html), then copy an example for Kotlin, Compose, Android Views, UIKit, SwiftUI, JavaScript or TypeScript. |
+| Pre-export checks | Check gradient contrast, logo placement and pixels per module at your export size. |
+| Shared styling | Reuse the same themes and styling rules across Android, iOS and Web. See the [cross-platform tests](docs/parity.md). |
+| Local generation | Create QR codes in your app or browser without sending content to a server. The encoder requires neither ZXing nor Google Play services. |
+
+Need a camera scanner or a shared Compose UI across platforms? See [how the libraries compare](docs/comparison.md).
+
+### What happens when you add a logo?
+
+A logo can cover encoded data. Dalma QR keeps the logo clear of mandatory QR patterns and checks the Reed–Solomon error correction budget of **each affected block**. If the logo is too large, reduce its size or padding.
+
+## Install
+
+### Android and JVM
+
+Use `google()` and `mavenCentral()` in your [repository settings](docs/installation.md#maven-central).
+Choose one [Maven Central](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core/0.6.0) dependency. The Compose module above already includes the View adapter and core.
+
+```kotlin
+dependencies {
+    // Android Views and XML
+    implementation("io.github.eugeneponomarev:dalma-qr-android-view:0.6.0")
+
+    // For JVM or Android without a UI adapter, use core instead.
+    // implementation("io.github.eugeneponomarev:dalma-qr-core:0.6.0")
+}
+```
+
+### iOS
+
+Download `DalmaQR.xcframework.zip` from the [release](https://github.com/EugenePonomarev/dalma-qr/releases/tag/0.6.0), extract it, add `DalmaQR.xcframework` to your target and use `import DalmaQR`. See [CocoaPods setup](docs/installation.md#native-ios).
+
+### Web
+
+```bash
+npm install dalma-qr@0.6.0
+```
+
+[npm package](https://www.npmjs.com/package/dalma-qr/v/0.6.0) · [JavaScript and TypeScript examples](docs/web.md)
+
+### Generate an SVG in Kotlin
 
 ```kotlin
 import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
@@ -29,48 +111,7 @@ val style = QrThemes.Fintech.createStyle()
 val svg = SvgQrRenderer.render(qrCode, style)
 ```
 
-## Why Dalma QR
-
-1. **Safety contract + scanability report.** Gradient colours are validated across every
-   reachable interpolation colour (opaque, dark-on-light, at least `4.5:1` contrast). Logo
-   placement is aligned to whole modules, kept away from mandatory QR patterns and checked
-   against the Reed–Solomon budget of every affected block. `analyzeScanability` reports
-   errors, warnings and measurements before you render. → [Scanability](docs/scanability.md)
-2. **Works without Google Play services.** Encoding and rendering run locally on supported Android
-   devices, including devices without Google Play services. No ZXing runtime, no GMS.
-   → [Positioning](docs/positioning.md)
-3. **One engine, three platforms.** Android, iOS and Web share the encoder, themes, style
-   validation and frozen parity fixtures. Same payload and settings give equivalent output.
-   UI adapters are native per platform; the Compose adapter is Android-only.
-   → [Parity contract](docs/parity.md)
-
-For a shared Compose UI or barcode scanning from images, see the [library comparison](docs/comparison.md).
-
-## Install
-
-### Android and JVM
-
-Check [Maven Central](https://central.sonatype.com/artifact/io.github.eugeneponomarev/dalma-qr-core/0.6.0) for this version. Add `google()` and `mavenCentral()` to your dependency repositories. Choose one module.
-
-```kotlin
-dependencies {
-    implementation("io.github.eugeneponomarev:dalma-qr-compose:0.6.0")
-    // For Android Views without Compose, use this instead.
-    // implementation("io.github.eugeneponomarev:dalma-qr-android-view:0.6.0")
-    // For JVM or Android without a UI adapter, use core alone.
-    // implementation("io.github.eugeneponomarev:dalma-qr-core:0.6.0")
-}
-```
-
-### iOS
-
-Download `DalmaQR.xcframework.zip` from the [release](https://github.com/EugenePonomarev/dalma-qr/releases/tag/0.6.0), extract it, add `DalmaQR.xcframework` to your target and use `import DalmaQR`. See [CocoaPods setup](docs/installation.md#native-ios).
-
-### Web
-
-Check [npm](https://www.npmjs.com/package/dalma-qr/v/0.6.0) for this version, then run `npm install dalma-qr@0.6.0`. See [JavaScript and TypeScript examples](docs/web.md).
-
-## Platforms
+### Platforms
 
 | Platform | Module / API | Use it in |
 | --- | --- | --- |
@@ -83,27 +124,16 @@ Check [npm](https://www.npmjs.com/package/dalma-qr/v/0.6.0) for this version, th
 The Compose adapter is Android-only. Encoding, matrix decoding and SVG generation also run
 on the JVM and in Node.js.
 
-## Safety contract
-
-- Gradient colours and explicitly customised finder colours must be opaque, darker than an
-  opaque background and have at least `4.5:1` contrast. Validation covers every reachable
-  colour in the shared 8-bit interpolation model.
-- Logo placement is aligned to whole modules and rejected when it overlaps mandatory QR
-  patterns or exceeds the permitted Reed–Solomon correction budget in any affected block.
-- Ordinary solid foreground colours are not universally rejected for low contrast.
-- These checks do not guarantee optical readability in every environment; test final images
-  on your target devices.
-
-Seven themes (Aurora, Fintech, Minimal, Neon, Wedding, Coffee, Cyber), custom module shapes,
-linear gradients and independent finder layers are shared by all platforms:
-[docs/styling.md](docs/styling.md).
-
 ## Scanability report
 
-`analyzeScanability` (Kotlin), `StyledQrScanabilityAnalyzer` (Swift) and
-`analyzeStyledQrScanability` (Web) analyze an encoded matrix and a valid style before
-rendering: configuration errors, warnings, pixels-per-module, contrast and Reed–Solomon
-headroom for the logo. → [docs/scanability.md](docs/scanability.md)
+Check a design before rendering with `analyzeScanability` (Kotlin), `StyledQrScanabilityAnalyzer` (Swift) or `analyzeStyledQrScanability` (Web).
+The report includes warnings, contrast, pixels per module and the remaining error correction capacity for a logo.
+
+[Gradient validation](docs/styling.md) checks every reachable color in the 8-bit interpolation model.
+Even if both endpoints pass, a color in between can fall below the required `4.5:1` contrast.
+Low contrast in a solid foreground can trigger a warning without blocking rendering.
+
+Always test the final image at its intended size on your target devices. [Read the safety guide](docs/scanability.md).
 
 ## Documentation
 

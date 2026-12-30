@@ -73,6 +73,15 @@ Need a camera scanner or a shared Compose UI across platforms? See [how the libr
 
 A logo can cover encoded data. Dalma QR keeps the logo clear of mandatory QR patterns and checks the Reed–Solomon error correction budget of **each affected block**. If the logo is too large, reduce its size or padding.
 
+## Platform requirements
+
+- Android: API 26 (Android 8.0) or newer; Java 17 bytecode.
+- Kotlin/JVM: Java 17 or newer.
+- iOS: CocoaPods deployment target iOS 13.0.
+- Web: ES modules (ES2015 target); TypeScript declarations included.
+
+See [installation and reference build configuration](docs/installation.md#platform-requirements) for details.
+
 ## Install
 
 For Jetpack Compose, use the [Android quick start](#jetpack-compose-on-android). For other targets, choose your platform below.

@@ -725,6 +725,7 @@ private fun gettingStartedContent(version: String): String = """
         <p>Add one dependency to your module’s <code>build.gradle.kts</code>, then sync Gradle.</p>
         <div data-platforms="compose">
         <h3 id="compose">Jetpack Compose<a class="heading-anchor" href="#compose" aria-label="Link to this section">#</a></h3>
+        <p>Requires Android API 26 or newer. Java 17 bytecode. Reference Compose BOM: 2025.09.01.</p>
         <pre data-language="kts"><code>dependencies {
     implementation("io.github.eugeneponomarev:dalma-qr-compose:${escapeHtml(version)}")
 }</code></pre>
@@ -747,6 +748,7 @@ fun DalmaExample() {
         </div>
         <div data-platforms="views">
         <h3 id="views">Android Views and XML<a class="heading-anchor" href="#views" aria-label="Link to this section">#</a></h3>
+        <p>Requires Android API 26 or newer. Java 17 bytecode.</p>
         <pre data-language="kts"><code>dependencies {
     implementation("io.github.eugeneponomarev:dalma-qr-android-view:${escapeHtml(version)}")
 }</code></pre>
@@ -761,6 +763,7 @@ fun DalmaExample() {
         </div>
         <div data-platforms="jvm">
         <h3 id="jvm">Kotlin / JVM<a class="heading-anchor" href="#jvm" aria-label="Link to this section">#</a></h3>
+        <p>Requires Java 17 or newer. Reference Kotlin version: 2.2.20.</p>
         <p>For a standalone Kotlin/JVM app, add core and run this file. It writes <code>qr.svg</code> in the working directory, replacing any existing file with that name.</p>
         <pre data-language="kts"><code>dependencies {
     implementation("io.github.eugeneponomarev:dalma-qr-core:${escapeHtml(version)}")
@@ -787,6 +790,7 @@ fun main() {
       <div class="docs-section" data-platforms="ios swiftui">
         <p class="eyebrow">iOS</p>
         <h2 id="ios">Render a native image.<a class="heading-anchor" href="#ios" aria-label="Link to this section">#</a></h2>
+        <p>CocoaPods deployment target: iOS 13.0. For direct integration, check the XCFramework deployment metadata.</p>
         <p>
           Download <a href="https://github.com/EugenePonomarev/dalma-qr/releases/download/${escapeHtml(version)}/DalmaQR.xcframework.zip">DalmaQR.xcframework.zip</a>. Add the extracted framework to your Xcode target and
           import <code>DalmaQR</code>.
@@ -839,6 +843,7 @@ final class QRExampleViewController: UIViewController {
         <p class="eyebrow">WEB</p>
         <h2 id="web">Generate SVG in the browser.<a class="heading-anchor" href="#web" aria-label="Link to this section">#</a></h2>
         <p id="typescript">Install the ES module from npm.</p>
+        <p>ES modules (ES2015 target), browser DOM APIs and bundled TypeScript declarations. Minimum browser and Node.js versions have not been established.</p>
         <pre data-language="bash"><code>npm install dalma-qr@${escapeHtml(version)}</code></pre>
 
         <p data-platforms="web">Use the JavaScript entry file in a bundled browser app. Run the example after the page body loads.</p>

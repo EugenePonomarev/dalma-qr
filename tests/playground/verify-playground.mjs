@@ -1168,7 +1168,36 @@ assert.match(elements["scanability-result"].textContent, /Enter content/);
 assert.equal(elements["check-state"].textContent, "Unavailable");
 assert.doesNotMatch(elements["scanability-result"].textContent, /Minimum contrast/);
 
-// Switching platforms must still work when content is empty.
+function assertCodeUnavailable() {
+  assert.equal(elements["generated-code"].textContent, "");
+  assert.equal(elements["code-language"].textContent, "");
+  assert.equal(elements["copy-code"].disabled, true);
+  assert.equal(elements["copy-status"].textContent, "");
+  assert.equal(elements.download.disabled, true);
+  assert.equal(elements.preview.hidden, true);
+}
+
+function checkInvalidPlatforms() {
+  const message = elements.status.textContent;
+  assert.ok(message);
+  for (const platform of platforms) {
+    elements["code-platform"].value = platform;
+    elements["code-platform"].dispatch("change");
+    assertCodeUnavailable();
+    assert.equal(elements.status.textContent, message);
+  }
+}
+
+assertCodeUnavailable();
+checkInvalidPlatforms();
+elements.content.value = "   ";
+elements.content.dispatch("input");
+assertCodeUnavailable();
+
+// Restore a valid payload before checking language-specific code and highlighting.
+elements.content.value = "https://example.com";
+elements.content.dispatch("input");
+assert.equal(elements["copy-code"].disabled, false);
 const platformCases = [
   ["android", "QrThemes.Aurora"],
   ["android-view", "StyledQrView"],
@@ -1189,6 +1218,7 @@ for (const [platform, expected] of platformCases) {
   elements["code-platform"].value = platform;
   elements["code-platform"].dispatch("change");
   assert.equal(elements.output.hidden, !["web", "typescript"].includes(platform));
+  assert.equal(elements["copy-code"].disabled, false);
   const source = elements["generated-code"].textContent;
   const tokens = tokenizeExample(source, platform);
   assert.equal(tokenText(tokens), source);
@@ -1254,6 +1284,47 @@ assert.ok(
   "Kotlin supplementary character escapes are missing",
 );
 
+assert.equal(elements["copy-code"].disabled, false);
+const previousEcc = elements.ecc.value;
+elements.ecc.value = "H";
+elements.ecc.dispatch("change");
+elements.content.value = "a".repeat(3000);
+elements.content.dispatch("input");
+assert.match(elements.status.textContent, /PayloadTooLong/);
+assertCodeUnavailable();
+checkInvalidPlatforms();
+elements["copy-code"].dispatch("click");
+await new Promise(resolve => setTimeout(resolve, 0));
+assertCodeUnavailable();
+for (const theme of ["minimal", "aurora"]) {
+  elements.theme.value = theme;
+  elements.theme.dispatch("change");
+  assertCodeUnavailable();
+}
+for (const size of ["512", ""]) {
+  elements.output.value = size;
+  elements.output.dispatch("change");
+  assertCodeUnavailable();
+}
+
+// The same content must recover when only the version limit changes.
+elements.content.value = "https://example.com/version-limit";
+elements.content.dispatch("input");
+assert.equal(elements["copy-code"].disabled, false);
+elements["max-version"].value = "1";
+elements["max-version"].dispatch("change");
+assert.match(elements.status.textContent, /PayloadTooLong/);
+assertCodeUnavailable();
+elements["max-version"].value = "40";
+elements["max-version"].dispatch("change");
+assert.equal(elements["copy-code"].disabled, false);
+assert.equal(elements.download.disabled, false);
+assert.match(elements["generated-code"].textContent, /version-limit/);
+elements.ecc.value = previousEcc;
+elements.ecc.dispatch("change");
+elements["code-platform"].value = "compose";
+elements["code-platform"].dispatch("change");
+
 // Oversized input should produce an error and remove the previous QR.
 elements.content.value = "x".repeat(4000);
 elements.content.dispatch("input");
@@ -1266,6 +1337,8 @@ assert.match(elements["scanability-result"].textContent, /PayloadTooLong/);
 assert.equal(elements["check-state"].textContent, "Error");
 assert.doesNotMatch(elements["scanability-result"].textContent, /Minimum contrast/);
 
+assertCodeUnavailable();
+
 // A valid value should recover after the error.
 elements.content.value = "https://example.com";
 elements.content.dispatch("input");
@@ -1275,6 +1348,8 @@ assert.equal(elements.download.disabled, false);
 assert.equal(previewSvg(), expectedSvg());
 assert.match(elements["scanability-result"].textContent, /No errors found/);
 
+assert.equal(elements["copy-code"].disabled, false);
+assert.match(elements["generated-code"].textContent, /example\.com/);
 console.log("Playground preview and platform checks: PASS");
 
 if (process.argv.includes("--emit-kotlin")) {

@@ -149,12 +149,19 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
     clearTimeout(copyTimer);
     copyCode.textContent = "Copy";
     const platform = codePlatformValue();
+    outputGroup.hidden = platform !== "web" && platform !== "typescript";
+    copyStatus.textContent = "";
+    copyCode.disabled = !currentSvg;
+    if (!currentSvg) {
+      generatedCode.textContent = "";
+      codeLanguage.textContent = "";
+      platformNote.textContent = "Enter valid QR content to generate code.";
+      return;
+    }
     const example = generateExample(platform, config);
     codeLanguage.textContent = example.language;
-    outputGroup.hidden = platform !== "web" && platform !== "typescript";
     generatedCode.textContent = example.code;
     platformNote.textContent = example.note;
-    copyStatus.textContent = "";
     highlight?.(generatedCode, platform);
   }
 
@@ -207,10 +214,10 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
     record?.();
     finders.sync(config, modules.manualRadius());
 
-    updateCodeExample(config);
     const result = renderPreview(config, adapter, web.renderStyledQrSvg);
     currentSvg = result.svg;
     previewFailed = result.failed;
+    updateCodeExample(config);
     download.disabled = !currentSvg || config.colors?.foregroundAlpha === 0;
     preview.hidden = !currentSvg;
     if (generatedCode.ownerDocument) document.getElementById("expand-qr").disabled = download.disabled;
@@ -255,6 +262,7 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   }
 
   async function copyGeneratedCode() {
+    if (!currentSvg) return;
     const request = ++copyRevision;
     clearTimeout(copyTimer);
     try {

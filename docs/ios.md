@@ -2,6 +2,10 @@
 
 > Part of the [Dalma QR documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
 
+## Requirements
+
+The CocoaPods specification declares iOS 13.0 and Swift 5.0. For direct XCFramework integration, check the framework deployment metadata and use an Xcode toolchain compatible with the framework. See [installation](installation.md#native-ios).
+
 ## iOS UIKit and SwiftUI
 
 For 0.6.0, replace the previous framework or pod with `DalmaQR` and update Swift imports to `import DalmaQR`. Keep existing renderer and model names.

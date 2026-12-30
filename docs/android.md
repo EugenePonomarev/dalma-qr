@@ -4,6 +4,10 @@
 
 Follow the [Maven Central setup](installation.md#maven-central) and replace `<version>` with the Dalma QR version you use, for example `0.6.0`.
 
+## Requirements
+
+Android API 26 (Android 8.0) or newer. The Android artifacts target Java 17 bytecode. See the [reference build configuration](installation.md#reference-build-configuration) for Kotlin, AGP, compileSdk and Compose versions.
+
 ## Android View and XML
 
 Add the Android View module, then create `StyledQrView` exactly as any other Android view:

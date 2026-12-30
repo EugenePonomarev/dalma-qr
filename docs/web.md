@@ -2,6 +2,10 @@
 
 > Part of the [Dalma QR documentation](../README.md). Related: [Installation](installation.md) · [Parity](parity.md).
 
+## Requirements
+
+The npm package uses ES modules with an ES2015 compilation target and includes TypeScript `.d.mts` declarations. Browser examples and PNG export require browser DOM and Canvas APIs. Encoding, matrix decoding and SVG generation can also run in Node.js. Minimum browser, Node.js and TypeScript versions have not been established by a compatibility matrix.
+
 ## Web / npm
 
 For 0.6.0, replace `styled-qr-kmp-web` with `dalma-qr` in dependencies and imports. The JavaScript and TypeScript export names stay the same. Install the ES module from [npm](https://www.npmjs.com/package/dalma-qr).

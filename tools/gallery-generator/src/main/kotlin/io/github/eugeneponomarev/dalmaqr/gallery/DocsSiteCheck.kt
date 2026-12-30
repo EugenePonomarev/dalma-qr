@@ -277,6 +277,9 @@ internal fun docsUxViolations(page: String, html: String): List<String> = buildL
 }
 
 internal fun gettingStartedContentViolations(html: String): List<String> = buildList {
+    listOf("Android API 26", "Java 17", "iOS 13.0", "ES2015 target").forEach { requirement ->
+        if (!html.contains(requirement)) add("getting-started.html: missing platform requirement $requirement")
+    }
     val artifacts = Regex("""io\.github\.eugeneponomarev:dalma-qr-(core|android-view|compose):""")
         .findAll(html).map { it.groupValues[1] }.toSet()
     if (artifacts != setOf("core", "android-view", "compose")) {

@@ -1,4 +1,5 @@
 import { PNG_SIZES, withOutput } from "./config.mjs";
+import { effectiveModuleShape } from "./module-controls.mjs";
 
 function unavailable(details, issues = details, state = "Unavailable") {
   return { state, details, issues, metrics: "", density: "" };
@@ -91,11 +92,16 @@ export function createChecks(config, adapter, analyze) {
     const messages = [...report.errors, ...report.warnings]
       .map(issue => guidance(issue, contrast, measurements));
     if (smallMargin) messages.push("Leave at least 4 clear modules on each side.");
+    const diamond = !errors && effectiveModuleShape(config.themeId, config.modules.shape) === "diamond";
+    if (diamond) {
+      messages.push("Diamond modules can be harder to scan, especially in dense QR codes. Test the exported code at its intended size.");
+    }
     const state = errors ? "Error" : messages.length ? "Warning" : contrast === null ? "Unavailable" : "Passed";
     const lines = [];
     if (state === "Passed") lines.push("No errors found in the checks performed.");
     for (const issue of report.errors) lines.push(`Error: ${issue.code}`);
     for (const issue of report.warnings) lines.push(`Warning: ${issue.code}`);
+    if (diamond) lines.push("Builder tip: These checks do not decode the image. Shorter content may help keep diamond modules distinct.");
     lines.push(`QR version: ${measurements.version} (${measurements.matrixModules} × ${measurements.matrixModules} modules)`);
     lines.push(`Quiet zone: ${measurements.quietZoneModules} modules per side`);
     if (measurements.quietZoneModules < 4) {

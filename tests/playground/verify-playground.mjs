@@ -556,6 +556,24 @@ function inspectStyle(input) {
   const config = createConfig({ ...base, ...input });
   return createChecks(config, adapter, analyzeStyledQrScanability)(config.output, true);
 }
+for (const input of [
+  { themeId: "neon" },
+  { themeId: "cyber", content: "a".repeat(300), sizePx: 1024 },
+  { shape: "diamond", content: "a".repeat(600), sizePx: 512 },
+]) {
+  const checks = inspectStyle(input);
+  assert.equal(checks.state, "Warning");
+  assert.match(checks.issues, /Diamond modules/);
+  assert.match(checks.details, /do not decode/);
+}
+assert.doesNotMatch(inspectStyle({ themeId: "neon", shape: "square" }).issues, /Diamond modules/);
+for (const [content, state] of [["", "Unavailable"], ["a".repeat(3000), "Error"]]) {
+  const checks = inspectStyle({ themeId: "neon", content });
+  assert.equal(checks.state, state);
+  assert.doesNotMatch(checks.issues, /Diamond modules/);
+}
+console.log("Diamond scanability guidance: PASS");
+
 const low = inspectStyle({ colors: { foreground: "#3eab36" } });
 assert.equal(low.state, "Warning");
 assert.match(low.issues, /2\.96:1/);

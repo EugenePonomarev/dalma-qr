@@ -10,6 +10,10 @@ const themes = {
   cyber: { shape: "diamond", scale: 82 },
 };
 
+export function effectiveModuleShape(themeId, shape) {
+  return shape || themes[themeId].shape;
+}
+
 // The Web renderer shares a radius across rounded data and finder shapes.
 export function finderGeometry(themeId, outer, center) {
   const inherited = themeId === "coffee" ? "rounded-square" : themeId === "neon" ? "diamond" : null;
@@ -157,7 +161,7 @@ export function createModuleControls(document, refresh) {
 
   function readModules(themeId, shape, finders) {
     const theme = themes[themeId];
-    const effectiveShape = shape || theme.shape;
+    const effectiveShape = effectiveModuleShape(themeId, shape);
     diamondTip.hidden = effectiveShape !== "diamond";
     scale.show(theme.scale);
     const geometry = finderGeometry(themeId, finders.finderOuterShape, finders.finderCenterShape);

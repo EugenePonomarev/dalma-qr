@@ -315,6 +315,10 @@ class DocsSiteCheckTest {
     }
 
     private val validGettingStarted = """
+        <p>Requires Android API 26 or newer.</p>
+        <p>Requires Java 17 or newer.</p>
+        <p>CocoaPods deployment target: iOS 13.0.</p>
+        <p>ES modules (ES2015 target).</p>
         <p class="version-note">Version <a href="https://github.com/EugenePonomarev/dalma-qr/releases/tag/0.5.5">0.5.5</a>.</p>
         <pre data-language="kts"><code>implementation("io.github.eugeneponomarev:dalma-qr-core:0.5.5")</code></pre>
         <pre data-language="kts"><code>implementation("io.github.eugeneponomarev:dalma-qr-android-view:0.5.5")</code></pre>
@@ -330,6 +334,24 @@ class DocsSiteCheckTest {
         assertTrue(gettingStartedContentViolations(validGettingStarted).isEmpty())
         val oldGroup = validGettingStarted.replace("io.github.eugeneponomarev:", "com.github.EugenePonomarev.dalma-qr:")
         assertTrue(gettingStartedContentViolations(oldGroup).any { "missing Android module choice" in it })
+    }
+
+    @Test
+    fun missingPlatformRequirementsAreReported() {
+        listOf(
+            "Android API 26",
+            "Java 17",
+            "iOS 13.0",
+            "ES2015 target",
+        ).forEach { requirement ->
+            val html = validGettingStarted.replace(requirement, "")
+
+            assertTrue(
+                gettingStartedContentViolations(html).any {
+                    "missing platform requirement $requirement" in it
+                },
+            )
+        }
     }
 
     @Test

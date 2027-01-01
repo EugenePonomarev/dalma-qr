@@ -301,6 +301,72 @@ for (const platform of platforms) {
 }
 
 console.log("Gradient and logo parity across seven platforms: PASS");
+
+const themeParityCases = [
+  ["aurora", "Aurora"],
+  ["fintech", "Fintech"],
+  ["minimal", "Minimal"],
+  ["neon", "Neon"],
+  ["wedding", "Wedding"],
+  ["coffee", "Coffee"],
+  ["cyber", "Cyber"],
+];
+
+assert.deepEqual(
+  [...webThemeIds()],
+  themeParityCases.map(([id]) => id),
+  "Shared theme order changed; review Swift theme indexes",
+);
+
+for (const [index, [themeId, name]] of themeParityCases.entries()) {
+  const automatic = createConfig({ ...base, themeId });
+  const customized = createConfig({
+    ...base,
+    themeId,
+    moduleScale: 0.73,
+    quietZoneModules: 6,
+    colors: { foreground: "#123456" },
+  });
+
+  assert.equal(adapter.style(automatic).themeId, themeId);
+
+  for (const platform of platforms) {
+    const label = `${platform}/${themeId}`;
+    const original = generateExample(platform, automatic).code;
+    const modified = generateExample(platform, customized).code;
+
+    const themeReference = kotlinPlatforms.includes(platform)
+      ? `QrThemes.${name}.createStyle(`
+      : swiftPlatforms.includes(platform)
+        ? `QrThemes.shared.all[${index}]`
+        : `options.themeId = "${themeId}"`;
+
+    for (const code of [original, modified]) {
+      assert.ok(code.includes(themeReference), label);
+      assert.doesNotMatch(code, /QrThemes\.undefined|all\[undefined\]/, label);
+    }
+
+    assert.doesNotMatch(
+      original,
+      /\.(?:moduleShape|moduleScale|quietZoneModules|roundedModuleRadiusFraction|foregroundHex|foregroundAlpha|backgroundHex|foregroundGradient|functionPatternStyle)\s*=/,
+      label + ": automatic settings must inherit the theme",
+    );
+
+    assert.ok(modified.includes("moduleScale = 0.73"), label);
+    assert.ok(modified.includes("quietZoneModules = 6"), label);
+    assert.ok(modified.includes('foregroundHex = "#123456"'), label);
+
+    assert.doesNotMatch(
+      modified,
+      /\.(?:moduleShape|backgroundHex|roundedModuleRadiusFraction|functionPatternStyle)\s*=/,
+      label + ": unrelated settings must remain inherited",
+    );
+
+    assert.equal(generateExample(platform, automatic).code, original, label);
+  }
+}
+
+console.log("Theme selection and inheritance across seven platforms: PASS");
 assert.equal(adapter.style(tinted).logo.backgroundAlpha, 128);
 assert.equal(adapter.style(tinted).logo.backgroundHex, "#efdeff");
 assert.match(generateExample("web", tinted).code, /options.logo.cornerRadiusFraction = 0.35/);

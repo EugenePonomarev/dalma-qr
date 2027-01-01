@@ -1610,6 +1610,45 @@ if (process.argv.includes("--emit-kotlin")) {
 
   assert.match(generatedKotlin, /^fun renderQr\(\): String\? \{/m);
 
+  // Compare the exact UTF-8 SVG from Builder with the unmodified Kotlin example.
+  const { createHash } = await import("node:crypto");
+  let parityCount = 0;
+  for (const [themeId, name] of themeParityCases) {
+    for (const [variant, overrides] of [
+      ["Default", {}],
+      ["Custom", { gradient: asymmetricGradient, moduleScale: 0.73, quietZoneModules: 6 }],
+    ]) {
+      const config = createConfig({
+        content: "https://eugeneponomarev.github.io/dalma-qr/",
+        themeId, errorCorrection: "H", ...overrides,
+      });
+      const preview = renderPreview(config, adapter, renderStyledQrSvg);
+      const id = name + variant;
+      assert.ok(preview.svg?.includes("<svg"), id + ": " + preview.message);
+      const expected = createHash("sha256").update(preview.svg, "utf8").digest("hex");
+      const source = [
+        "package playground.generated.parity." + id.toLowerCase(),
+        "",
+        generateExample("android", config).code,
+        "",
+        "class SvgParity" + id + "Test {",
+        "    @kotlin.test.Test",
+        "    fun matchesBuilderSvg() {",
+        "        val svg = kotlin.test.assertNotNull(renderQr())",
+        '        val digest = java.security.MessageDigest.getInstance("SHA-256")',
+        "        val actual = java.util.HexFormat.of().formatHex(digest.digest(svg.encodeToByteArray()))",
+        '        kotlin.test.assertEquals("' + expected + '", actual, "Builder vs JVM: ' + id + '")',
+        "    }",
+        "}",
+        "",
+      ].join("\n");
+      await writeFile(new URL("SvgParity" + id + "Test.kt", fixtureDirectory), source);
+      parityCount++;
+    }
+  }
+  assert.equal(parityCount, 14);
+  console.log("Generated Builder/JVM SVG parity tests:", parityCount);
+
   const fixture = [
     "package playground.generated",
     "",

@@ -50,6 +50,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .section { padding: 44px 0 8px; scroll-margin-top: 70px; }
 .section-head { display: flex; align-items: baseline; gap: var(--s4); margin-bottom: var(--s5); }
 .section-head .num { font-size: .95rem; font-weight: 700; color: var(--hue, var(--accent)); font-variant-numeric: tabular-nums; }
+:root[data-appearance=dark] .section-head .num { color: var(--accent); }
 .section-head h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.04em; }
 .section-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--hue, var(--accent)), transparent); opacity: .4; align-self: center; min-width: 24px; }
 .section-head p { margin: 0; max-width: 320px; color: var(--muted); font-size: .88rem; text-align: right; }

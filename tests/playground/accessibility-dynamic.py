@@ -52,6 +52,21 @@ def changed(page, before):
     preview(page)
 
 
+def check_clipboard(expected, actual):
+    # Windows clipboard text may use CRLF even when the DOM uses LF.
+    left = expected.replace("\r\n", "\n")
+    right = actual.replace("\r\n", "\n")
+    if not left or left != right:
+        offset = next((i for i, (a, b) in enumerate(zip(left, right)) if a != b),
+                      min(len(left), len(right)))
+        raise AssertionError(
+            f"Clipboard mismatch at offset {offset} after CRLF normalization "
+            f"(expected {len(left)} chars, got {len(right)}, "
+            f"CRLF counts {expected.count(chr(13) + chr(10))}/{actual.count(chr(13) + chr(10))})"
+        )
+    return "exact" if expected == actual else "crlf"
+
+
 def scenario(page, name):
     before = page.locator("#preview").get_attribute("src")
     if name == "A01":
@@ -146,9 +161,76 @@ def scenario(page, name):
         changed(page, before)
         activate(page, "#checks > summary")
         expect(page.locator("#measurements")).to_be_visible()
+    elif name in ("A12", "A13"):
+        trigger = page.locator("#expand-qr")
+        trigger.focus()
+        page.keyboard.press("Enter")
+        dialog = page.get_by_role("dialog", name="Enlarged QR code")
+        expect(dialog).to_be_visible()
+        close = dialog.get_by_role("button", name="Close")
+        expect(close).to_be_focused()
+        page.keyboard.press("Tab")
+        zoom = dialog.get_by_role("slider", name="Zoom")
+        expect(zoom).to_be_focused()
+        page.keyboard.press("ArrowRight")
+        expect(zoom).to_have_value("125")
+        expect(dialog.locator("img")).to_be_visible()
+        if name == "A13":
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            expect(trigger).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(close).to_be_focused()
+            expect(zoom).to_have_value("100")
+            page.keyboard.press("Enter")
+            expect(dialog).to_be_hidden()
+            expect(trigger).to_be_focused()
+    elif name in ("A14", "A15"):
+        png = name == "A15"
+        size = "512" if png else ""
+        button = page.locator(f'#download button[value="{size}"]')
+        button.focus()
+        with page.expect_download() as pending:
+            page.keyboard.press("Enter")
+        download = pending.value
+        assert download.suggested_filename.endswith(".png" if png else ".svg")
+        data = download.path().read_bytes()
+        if png:
+            assert data.startswith(b"\x89PNG\r\n\x1a\n")
+            assert data[16:24] == (512).to_bytes(4, "big") * 2
+            expect(page.locator("#status")).to_contain_text("PNG ready")
+        else:
+            assert b"<svg" in data and b"</svg>" in data
+        expect(page.locator("#download[aria-busy]")).to_have_count(0)
+        expect(button).to_be_enabled()
+        expect(button).to_be_focused()
+    elif name == "A16":
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        jump = page.locator('[data-jump="code-platform"]')
+        button = page.locator("#copy-code")
+        if jump.is_visible():
+            jump.focus()
+            page.keyboard.press("Enter")
+            expect(page.locator("#code-platform input:checked")).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(page.locator("#output input:checked")).to_be_focused()
+            page.keyboard.press("Tab")
+        else:
+            button.focus()
+        expect(button).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(button).to_be_focused()
+        status = page.locator("#copy-status")
+        expect(status).to_have_attribute("role", "status")
+        expect(status).to_have_text("Code copied.")
+        expect(button).to_have_text("Copied")
+        match = check_clipboard(page.locator("#generated-code").text_content(),
+                                page.evaluate("navigator.clipboard.readText()"))
     else:
         raise ValueError(name)
     preview(page)
+    if name == "A16":
+        return match
 
 
 def audit(page, url, row):
@@ -161,7 +243,9 @@ def audit(page, url, row):
                            arg=row["theme"])
     preview(page)
     page.evaluate("document.fonts.ready.then(() => true)")
-    scenario(page, row["case"])
+    match = scenario(page, row["case"])
+    if match:
+        row["clipboardMatch"] = match
     row["focus"] = page.evaluate("() => ({tag:document.activeElement.tagName, id:document.activeElement.id})")
     page.add_script_tag(path=str(AXE))
     row.update(page.evaluate("""async () => {
@@ -184,7 +268,8 @@ def main():
                 browser = pw.chromium.launch()
                 for width in (390, 1440):
                     for theme in ("light", "dark"):
-                        for name in ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11"):
+                        for number in range(1, 17):
+                            name = f"A{number:02d}"
                             row = dict(case=name, width=width, theme=theme, errors=[], browser=browser.version)
                             rows.append(row)
                             page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme)
@@ -192,7 +277,7 @@ def main():
                             try:
                                 audit(page, url, row)
                             except Exception as exc:
-                                row["errors"].append(str(exc))
+                                row["errors"].append(f"{type(exc).__name__}: {exc}")
                             finally:
                                 try:
                                     name = f"{row['case']}-{width}-{theme}.png"

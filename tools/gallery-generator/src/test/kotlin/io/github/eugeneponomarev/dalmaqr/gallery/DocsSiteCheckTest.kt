@@ -182,7 +182,11 @@ class DocsSiteCheckTest {
                 <html lang="en">
                 <head><title>Builder</title></head>
                 <body>
-                  <a href="index.html">Home</a>
+                  <a class="skip-link" href="#main-content">Skip to main content</a>
+                  <header class="site-bar">
+                    <a href="index.html">Home</a>
+                  </header>
+                  <main id="main-content" tabindex="-1"></main>
                   <script type="module">
                     import { initPlayground } from "./playground/main.mjs";
                   </script>
@@ -405,6 +409,18 @@ class DocsSiteCheckTest {
     fun missingPresetLinkIsReported() = withSite { site ->
         val html = Files.readString(site.resolve("safety.html")).replace("playground.html#preset=", "playground.html#x=")
         assertTrue(safetyContentViolations(html).any { "open-in-builder" in it })
+    }
+
+    @Test
+    fun missingBuilderSkipLinkIsReported() = withSite { site ->
+        val page = site.resolve("playground.html")
+        val html = Files.readString(page)
+        Files.writeString(page, html.replace("""class="skip-link"""", """class="removed""""))
+
+        val failure = assertFailsWith<IllegalArgumentException> {
+            checkDocsSite(site)
+        }
+        assertTrue(failure.message.orEmpty().contains("playground.html: missing skip link"))
     }
 
     @Test

@@ -232,7 +232,7 @@ export function initGallery(document) {
       const btn = document.createElement("button"); btn.type = "button";
       btn.setAttribute("aria-pressed", String(c.id === activeCat));
       btn.innerHTML = `${c.label} <span class="n">${n}</span>`;
-      btn.addEventListener("click", () => { activeCat = c.id; buildChips(); buildTiles(); specCache.clear(); if (specSheet) renderSpecimen(); });
+      btn.addEventListener("click", () => { activeCat = c.id; buildChips(); buildTiles(); });
       chips.append(btn);
     }
   }
@@ -265,17 +265,22 @@ export function initGallery(document) {
     }
   }
   const specCache = new Map();
+  let currentSpecimen;
   function renderSpecimen() {
     const theme = themeIds[specIndex];
+    const entry = cases.get("theme-" + theme);
+    const config = entry ? manifestToConfig(entry) : createConfig({ content: PROJECT_URL, themeId: theme, errorCorrection: "H" });
+    // The initial theme may already match the newly loaded manifest.
+    const key = JSON.stringify(config);
     let e = specCache.get(theme);
-    if (!e) {
-      const entry = cases.get("theme-" + theme);
-      const config = entry ? manifestToConfig(entry) : createConfig({ content: PROJECT_URL, themeId: theme, errorCorrection: "H" });
+    if (!e || e.key !== key || !e.svg) {
       const svg = web.renderStyledQrSvg(config.content, adapter.style(config)).svg;
       const m = createChecks(config, adapter, web.analyzeStyledQrScanability)(config.output, false).measurements;
-      e = { svg, meta: m ? `v${m.version} · ${m.matrixModules}×${m.matrixModules}` : "" };
+      e = { key, svg, meta: m ? `v${m.version} · ${m.matrixModules}×${m.matrixModules}` : "" };
       specCache.set(theme, e);
     }
+    if (currentSpecimen === e) return;
+    currentSpecimen = e;
     if (e.svg) specSheet.innerHTML = e.svg;
     get("spec-name").textContent = THEME_NAME[theme];
     get("spec-meta").textContent = e.meta;
@@ -312,6 +317,7 @@ export function initGallery(document) {
     { id: "b", src: "gallery/story-circle.svg", name: "cozy-circle.svg", label: "Circular" },
   ];
   function setSplit(v) { stage.style.setProperty("--split", v + "%"); get("cmp-pct").textContent = v + "%"; }
+  let observeComparison;
   if (stage) {
     // Decode the static artwork without creating thousands of inline SVG nodes.
     let comparisonObserver;
@@ -333,7 +339,10 @@ export function initGallery(document) {
       comparisonObserver = new IntersectionObserver(entries => {
         if (entries.some(entry => entry.isIntersecting)) ensureComparison();
       }, { rootMargin: "600px 0px" });
-      comparisonObserver.observe(stage);
+      // Before the tiles exist the stage can briefly be above the fold.
+      observeComparison = () => {
+        if (!started) comparisonObserver.observe(stage);
+      };
     } else {
       ensureComparison();
     }
@@ -445,6 +454,8 @@ export function initGallery(document) {
   get("spec-next")?.addEventListener("click", () => step(1));
   dialog?.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
 
+  // A stalled manifest must not leave the comparison blank indefinitely.
+  const comparisonFallback = observeComparison && setTimeout(observeComparison, 2000);
   fetch("gallery/manifest.json").then(r => { if (!r.ok) throw new Error("manifest"); return r.json(); })
     .then(data => {
       for (const c of data.cases) cases.set(c.id, c);
@@ -453,9 +464,13 @@ export function initGallery(document) {
       if (range && versions.length) {
         range.textContent = `v${Math.min(...versions)}–${Math.max(...versions)}`;
       }
-      buildChips(); buildTiles(); specCache.clear();
+      buildChips(); buildTiles();
       if (specSheet) renderSpecimen();
     })
-    .catch(() => { get("count").textContent = "Examples load from gallery/manifest.json"; observeReveals(); });
+    .catch(() => { get("count").textContent = "Examples load from gallery/manifest.json"; observeReveals(); })
+    .finally(() => {
+      clearTimeout(comparisonFallback);
+      observeComparison?.();
+    });
   observeReveals();
 }

@@ -794,6 +794,25 @@ console.log("Diamond scanability guidance: PASS");
 console.log("Diamond finder overrides and reset: PASS");
 
 {
+  for (const themeId of ["neon", "cyber"]) {
+    for (const sizePx of [null, 256, 1024]) {
+      const input = { themeId, sizePx, content: "a".repeat(600) };
+      const original = inspectStyle(input);
+      assert.match(original.issues, /Try square modules/);
+      assert.equal(original.issues.includes("px per module"), sizePx === 256);
+      assert.equal(original.details.includes("A larger PNG"), sizePx !== null);
+      const square = inspectStyle({ ...input, shape: "square" });
+      assert.doesNotMatch(square.issues, /Try square modules/);
+      assert.equal(square.state, sizePx === 256 ? "Warning" : "Passed");
+    }
+  }
+  const custom = inspectStyle({ shape: "diamond", moduleScale: 1, finderOuterShape: "diamond" });
+  assert.match(custom.issues, /Try square modules/);
+  assert.match(custom.issues, /Diamond finder frame:/);
+}
+console.log("Diamond shape advice independent of PNG resolution: PASS");
+
+{
   const input = { shape: "square", quietZoneModules: 4, sizePx: 256 };
   for (const [minVersion, pixels] of [[40, 1], [20, 2], [15, 3]]) {
     const config = createConfig({ ...base, ...input, minVersion });

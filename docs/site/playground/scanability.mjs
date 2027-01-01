@@ -107,7 +107,7 @@ export function createChecks(config, adapter, analyze) {
     }
     const diamond = !errors && effectiveModuleShape(config.themeId, config.modules.shape) === "diamond";
     if (diamond) {
-      messages.push("Diamond modules can be harder to scan, especially in dense QR codes. Test the exported code at its intended size.");
+      messages.push("Diamond modules can be harder to scan. Try square modules if detection is slow, then test at the intended size.");
     }
     // Inherited diamonds already have module guidance. Explicit finder overrides
     // can also be selected independently on a non-diamond design.
@@ -125,7 +125,12 @@ export function createChecks(config, adapter, analyze) {
     for (const issue of report.errors) lines.push(`Error: ${issue.code}`);
     for (const issue of report.warnings) lines.push(`Warning: ${issue.code}`);
     if (lowResolution) lines.push("Builder tip: Low PNG resolution can make individual modules harder to distinguish.");
-    if (diamond) lines.push("Builder tip: These checks do not decode the image. Shorter content may help keep diamond modules distinct.");
+    if (diamond) {
+      const tip = output.format === "png"
+        ? "A larger PNG can improve resolution, but it keeps the same module shape."
+        : "Test the SVG at its final display or print size.";
+      lines.push(`Builder tip: These checks do not decode the image. ${tip}`);
+    }
     lines.push(`QR version: ${measurements.version} (${measurements.matrixModules} × ${measurements.matrixModules} modules)`);
     lines.push(`Quiet zone: ${measurements.quietZoneModules} modules per side`);
     if (measurements.quietZoneModules < 4) {

@@ -106,6 +106,36 @@ def scenario(page, name):
             expect(circle).to_have_attribute("aria-pressed", "true")
             expect(page.locator("#logo-radius-row")).to_be_hidden()
             changed(page, uploaded)
+    elif name in ("A08", "A09", "A10"):
+        content = page.locator("#content")
+        status = page.locator("#status")
+        content.fill("" if name == "A08" else "x" * 4096)
+        expect(content).to_be_focused()
+        expect(status).to_have_attribute("role", "status")
+        expect(status).to_have_attribute("aria-live", "polite")
+        expect(status).to_be_visible()
+        if name == "A08":
+            expect(status).to_have_text("Enter content to generate a QR code.")
+        else:
+            expect(status).to_contain_text("Payload is too long")
+            expect(page.locator("#status.error")).to_be_visible()
+        expect(page.locator("#preview")).to_be_hidden()
+        expect(page.locator("#preview[src]")).to_have_count(0)
+        expect(page.locator("#generated-code")).to_have_text("")
+        expect(page.locator("#download button:enabled")).to_have_count(0)
+        for selector in ("#download button:first-of-type", "#expand-qr", "#copy-code"):
+            expect(page.locator(selector)).to_be_disabled()
+        if name != "A10":
+            return
+        recovered = "https://example.org/recovered"
+        content.fill(recovered)
+        changed(page, before)
+        expect(content).to_be_focused()
+        expect(status).to_have_text("")
+        expect(page.locator("#status.error")).to_have_count(0)
+        expect(page.locator("#generated-code")).to_contain_text(recovered)
+        expect(page.locator("#download button:enabled")).to_have_count(5)
+        expect(page.locator("#expand-qr")).to_be_enabled()
     elif name == "A11":
         warning = page.locator("#zone-warning")
         expect(warning).to_be_hidden()
@@ -154,7 +184,7 @@ def main():
                 browser = pw.chromium.launch()
                 for width in (390, 1440):
                     for theme in ("light", "dark"):
-                        for name in ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A11"):
+                        for name in ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11"):
                             row = dict(case=name, width=width, theme=theme, errors=[], browser=browser.version)
                             rows.append(row)
                             page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme)

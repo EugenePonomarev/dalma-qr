@@ -81,7 +81,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .compare p { margin: 0 0 var(--s4); color: var(--muted); font-size: .9rem; max-width: 640px; }
 .compare-stage { position: relative; aspect-ratio: 2.1; border-radius: var(--radius); overflow: hidden; background: #fff; border: 1px solid var(--line); touch-action: none; cursor: ew-resize; }
 .compare-stage .layer { position: absolute; inset: 0; display: grid; place-items: center; }
-.compare-stage .layer svg { height: 94%; width: auto; max-width: 48%; }
+.compare-stage .layer img { position: absolute; inset: 0; margin: auto; object-fit: contain; pointer-events: none; height: 94%; width: 100%; max-width: 48%; }
 .compare-stage .top { clip-path: inset(0 0 0 var(--split, 50%)); }
 .compare-stage .handle { position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px; background: var(--accent); transform: translateX(-1px); z-index: 3; }
 .compare-stage .handle::after { content: "⇔"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-ink); font-size: 15px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
@@ -150,7 +150,7 @@ noscript .ns { display: block; width: var(--page); margin: 40px auto; padding: 2
 @media (max-width: 560px) {
   .tiles, .tiles.compact { grid-template-columns: 1fr; }
   .compare-stage { aspect-ratio: 1.4; }
-  .compare-stage .layer svg { max-width: 80%; }
+  .compare-stage .layer img { max-width: 80%; }
   .view-ctrl { margin-left: 0; width: 100%; justify-content: space-between; }
   .specimen .meta { gap: 6px; padding-inline: 8px; }
   .specimen .meta-pill { padding: 6px 10px; font-size: .72rem; }

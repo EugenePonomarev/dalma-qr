@@ -442,7 +442,7 @@ pre { margin: 0; padding: 12px 24px 26px; overflow: auto; font-size: 14px; }
 #settings-panel summary { cursor: pointer; font-weight: 600; }
 .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 24px; padding-block: 20px 4px; }
 .settings-grid section { min-width: 0; }
-.settings-grid h3 { font-size: 17px; margin-bottom: 12px; }
+.settings-grid h2 { font-size: 17px; margin-bottom: 12px; }
 .settings-grid p, #settings-status { font-size: 14px; color: var(--muted); margin: 10px 0; overflow-wrap: anywhere; }
 #settings-status:empty { margin: 0; }
 .settings-grid input[type=text] { width: 100%; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: inherit; color: inherit; font: inherit; }
@@ -457,7 +457,7 @@ pre { margin: 0; padding: 12px 24px 26px; overflow: auto; font-size: 14px; }
 #logos #logo-choose { color: var(--on-ink); background: var(--ink); }
 #settings-panel summary { width: fit-content; }
 #settings-panel[open] summary { color: var(--accent); }
-.settings-grid h3, .settings-grid label { color: var(--ink); }
+.settings-grid h2, .settings-grid label { color: var(--ink); }
 .settings-grid input[type=text], .module-inputs input[type=number], .color-pair, textarea { border-color: var(--control-line); }
 @media (max-width: 410px) {
   header { gap: 12px 4px; }

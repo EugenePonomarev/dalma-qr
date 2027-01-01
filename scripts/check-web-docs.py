@@ -51,6 +51,9 @@ const prefix = 'data:image/svg+xml;charset=utf-8,';
 assert.ok(image.src.startsWith(prefix));
 assert.equal(decodeURIComponent(image.src.slice(prefix.length)), readFileSync('qr.svg', 'utf8'));
 """)
+    checks = ROOT / "scripts/check-web-errors.mjs"
+    (project / checks.name).write_bytes(checks.read_bytes())
+    run("node", checks.name)
     print(f"Web quick starts ({package}): Node.js SVG, strict TypeScript and SVG parity PASS")
 
 

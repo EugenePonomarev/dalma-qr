@@ -133,6 +133,7 @@ jobs:
           test -f tools/gallery-generator/build/test-results/test/TEST-playground.generated.GeneratedPlaygroundKotlinTest.xml
           test -f dalma-qr-android-view/build/test-results/testDebugUnitTest/TEST-playground.generated.GeneratedViewXmlTest.xml
           find dalma-qr-compose/build -name GeneratedPlaygroundComposeKt.class -print -quit | grep -q .
+          python3 scripts/check-parity-results.py testDebugUnitTest
 
       - name: Upload generated Swift example
         uses: actions/upload-artifact@v7.0.2
@@ -200,6 +201,7 @@ jobs:
             --no-configuration-cache \
             ":dalma-qr-core:${IOS_TEST_TASK}" \
             --stacktrace
+          python3 scripts/check-parity-results.py "$IOS_TEST_TASK"
 
       - name: Print iOS test failures
         if: failure()

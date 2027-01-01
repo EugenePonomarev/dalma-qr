@@ -19,7 +19,7 @@ Check contrast and logo placement before exporting SVG or PNG. Your QR content s
 
 ## Add it to your app
 
-[Jetpack Compose](#jetpack-compose-on-android) · [Android XML](https://eugeneponomarev.github.io/dalma-qr/getting-started.html#views) · [iOS](#ios) · [Web](#web) · [Kotlin Core](#generate-an-svg-in-kotlin) · [Migrate from Styled QR KMP](docs/migration.md)
+[Jetpack Compose](#jetpack-compose-on-android) · [Android XML](https://eugeneponomarev.github.io/dalma-qr/getting-started.html#views) · [iOS](#ios) · [Web](#web) · [Kotlin/JVM](#generate-an-svg-in-kotlin) · [Migrate from Styled QR KMP](docs/migration.md)
 
 ### Jetpack Compose on Android
 
@@ -133,20 +133,41 @@ if (result.svg != null) {
 
 ### Generate an SVG in Kotlin
 
+In a Kotlin/JVM project with Java 17 or newer, add `mavenCentral()` to your dependency repositories and the core module to `build.gradle.kts`.
+
+```kotlin
+dependencies {
+    implementation("io.github.eugeneponomarev:dalma-qr-core:{{VERSION_NAME}}")
+}
+```
+
+Save this as `src/main/kotlin/Main.kt` and run `main` from your IDE.
+
 ```kotlin
 import io.github.eugeneponomarev.dalmaqr.core.QrCodeGenerator
 import io.github.eugeneponomarev.dalmaqr.render.SvgQrRenderer
 import io.github.eugeneponomarev.dalmaqr.theme.QrThemes
+import java.nio.file.Files
+import java.nio.file.Path
 
-val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/dalma-qr/")
-val style = QrThemes.Fintech.createStyle()
-val svg = SvgQrRenderer.render(qrCode, style)
+fun main() {
+    val qrCode = QrCodeGenerator.encodeText("https://eugeneponomarev.github.io/dalma-qr/")
+    val style = QrThemes.Fintech.createStyle()
+    val svg = SvgQrRenderer.render(qrCode, style)
+    val output = Files.createTempFile(Path.of("."), "dalma-qr-", ".svg")
+    Files.writeString(output, svg)
+    println(output.toRealPath())
+}
 ```
+
+Open the printed path in a browser and scan the QR code. It should open the Dalma QR website.
+To encode your own URL, change the argument to `encodeText` and run again.
 
 ### Platforms
 
 | Platform | Module / API | Use it in |
 | --- | --- | --- |
+| Kotlin/JVM | `dalma-qr-core` / `SvgQrRenderer` | [Generate an SVG](#generate-an-svg-in-kotlin) |
 | Android Views | `dalma-qr-android-view` / `StyledQrView` | Kotlin/Java code and XML layouts |
 | Android Compose | `dalma-qr-compose` / `StyledQrCode` | Jetpack Compose |
 | iOS UIKit | `dalma-qr-core` / `StyledQrImageRenderer` | UIKit code |

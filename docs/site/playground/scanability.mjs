@@ -109,6 +109,16 @@ export function createChecks(config, adapter, analyze) {
     if (diamond) {
       messages.push("Diamond modules can be harder to scan, especially in dense QR codes. Test the exported code at its intended size.");
     }
+    // Inherited diamonds already have module guidance. Explicit finder overrides
+    // can also be selected independently on a non-diamond design.
+    if (!errors) {
+      const frame = config.finders.outer.shape === "diamond";
+      const center = config.finders.center.shape === "diamond";
+      if (frame || center) {
+        const layer = frame && center ? "frame and center" : frame ? "frame" : "center";
+        messages.push(`Diamond finder ${layer}: test scanning on your target devices. If detection is slow, try square finder shapes.`);
+      }
+    }
     const state = errors ? "Error" : messages.length ? "Warning" : contrast === null ? "Unavailable" : "Passed";
     const lines = [];
     if (state === "Passed") lines.push("No errors found in the checks performed.");

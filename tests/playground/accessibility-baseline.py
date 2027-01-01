@@ -21,6 +21,35 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def capture_contrast(page, row):
+    selectors = {"index": ".end > h2", "gallery": ".live, #chips .n", "playground": "#content"}
+    selector = selectors.get(row["page"])
+    if not selector:
+        return
+    evidence = row["contrastReview"] = []
+    targets = page.locator(selector)
+    if not targets.count():
+        row["errors"].append("Missing review target: " + selector)
+    for index, target in enumerate(targets.all()):
+        if not target.is_visible():
+            continue
+        target.evaluate("el => el.scrollIntoView({block:'center', behavior:'instant'})")
+        info = target.evaluate("""el => {
+          const style = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          const blockers = [];
+          for (const x of [0.1, 0.5, 0.9]) for (const y of [0.2, 0.5, 0.8]) {
+            const hit = document.elementFromPoint(r.left + x*r.width, r.top + y*r.height);
+            if (!el.contains(hit)) blockers.push({x, y, tag:hit?.tagName, id:hit?.id, cls:hit?.className});
+          }
+          return {tag:el.tagName, id:el.id, color:style.color, background:style.backgroundColor,
+                  opacity:style.opacity, blockers};
+        }""")
+        name = f"{row['page']}-{row['width']}-{row['theme']}-{index}.png"
+        target.screenshot(path=str(REPORT.parent / name), timeout=4000)
+        evidence.append(dict(info, screenshot=name))
+
+
 def audit(page, url, row):
     errors = row["errors"]
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -74,6 +103,7 @@ def main():
                         url = f"http://127.0.0.1:{server.server_port}/{name}.html"
                         try:
                             audit(page, url + ("#theme=fintech" if name == "playground" else ""), row)
+                            capture_contrast(page, row)
                         except Exception as exc:
                             row["errors"].append(str(exc))
                         finally:

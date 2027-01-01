@@ -171,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
 new MutationObserver(records => {
     for (const r of records) {
         if (r.target.id !== "cmp-a" && r.target.id !== "cmp-b") continue;
-        if (!r.target.querySelector("svg")) continue;
+        if (!r.target.querySelector("img")) continue;
         galleryTiming.insertions.push({
             id: r.target.id, time: performance.now()
         });
@@ -185,12 +185,19 @@ def compare_gallery(page, row):
         const g = window.galleryTiming;
         const stage = document.querySelector('#compare-stage');
         g.beforeTop = stage.getBoundingClientRect().top;
-        g.alreadyRendered = !!document.querySelector('#cmp-a svg') && !!document.querySelector('#cmp-b svg');
+        g.alreadyRendered = ["a", "b"].every(id => {
+            const image = document.querySelector("#cmp-" + id + " img");
+            return image?.complete && image.naturalWidth > 0;
+        });
         g.scrollStart = performance.now();
         stage.scrollIntoView({block: 'center', behavior: 'instant'});
     }""")
-    page.wait_for_function("""() => document.querySelector('#cmp-a svg') !== null &&
-        document.querySelector('#cmp-b svg') !== null""", timeout=10000)
+    page.wait_for_function("""() => ["a", "b"].every(id => {
+        const image = document.querySelector("#cmp-" + id + " img");
+        return image?.complete && image.naturalWidth > 0;
+    })""", timeout=10000)
+    page.evaluate("""() => Promise.all(["a", "b"].map(id =>
+        document.querySelector("#cmp-" + id + " img").decode()))""")
     page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() =>
         requestAnimationFrame(() => { window.galleryTiming.end = performance.now(); resolve(); })))""")
     page.wait_for_timeout(100)
@@ -209,7 +216,10 @@ def compare_gallery(page, row):
     slider.press("ArrowRight")
     if page.locator("#cmp-pct").inner_text().strip() != slider.input_value() + "%" or slider.input_value() == "50":
         raise AssertionError("Comparison slider did not update")
-    for layer in ("a", "b"):
+    for layer, shape in (("a", "square"), ("b", "circle")):
+        source = page.locator("#cmp-" + layer + " img").get_attribute("src")
+        if source != f"gallery/story-{shape}.svg":
+            raise AssertionError(f"Unexpected comparison source: {source}")
         with page.expect_download(timeout=10000) as pending:
             page.locator("#cmp-save-" + layer).click()
         download = pending.value
@@ -217,6 +227,8 @@ def compare_gallery(page, row):
         download.delete()
         if b"<svg" not in data or b"</svg>" not in data:
             raise AssertionError(f"Invalid comparison SVG {layer}")
+        if data != (SITE / source).read_bytes() or download.suggested_filename != f"cozy-{shape}.svg":
+            raise AssertionError(f"Unexpected comparison download for {shape}")
         row["metrics"][f"layer{layer.upper()}Bytes"] = len(data)
 
 

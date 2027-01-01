@@ -1,6 +1,5 @@
 // Dalma QR gallery — adaptive port of the approved mockup onto the shared engine.
-// Tiles use the committed, byte-verified gallery SVGs; the live specimen and the
-// comparison are rendered in the browser by the same Kotlin/JS engine as the Builder.
+// Tiles and comparison layers use gallery assets. The rotating specimen uses the Builder engine.
 // Recipes, measurements and Builder deep links come from gallery/manifest.json.
 import { createConfig } from "./config.mjs";
 import { createOptionsAdapter } from "./options.mjs";
@@ -307,36 +306,28 @@ export function initGallery(document) {
   }
 
   // ---- comparison (version 20, square vs circular + branded finders) ----
-  function compareSvg(circle) {
-    const config = createConfig({
-      content: PROJECT_URL, themeId: circle ? "fintech" : "minimal", errorCorrection: "H",
-      shape: circle ? "circle" : "square", moduleScale: 0.94, roundedModuleRadiusFraction: 0.22,
-      functionPatternStyle: "preserve-all", quietZoneModules: 4,
-      colors: { foreground: circle ? "#0b3a82" : "#171717", background: "#ffffff" },
-      ...(circle ? { finderOuterShape: "rounded-square", finderCenterShape: "circle", finderOuterColorHex: "#0b3a82", finderCenterColorHex: "#6d28d9" } : {}),
-    });
-    const options = adapter.style(config); options.minVersion = 20; options.maxVersion = 20;
-    return web.renderStyledQrSvg(config.content, options).svg;
-  }
-  function saveSvg(svg, name) {
-    if (!svg) return;
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
-    const a = document.createElement("a"); a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   const stage = get("compare-stage");
-  let cmpA = null, cmpB = null;
+  const layers = [
+    { id: "a", src: "gallery/story-square.svg", name: "cozy-square.svg", label: "Square" },
+    { id: "b", src: "gallery/story-circle.svg", name: "cozy-circle.svg", label: "Circular" },
+  ];
   function setSplit(v) { stage.style.setProperty("--split", v + "%"); get("cmp-pct").textContent = v + "%"; }
   if (stage) {
-    // Keep both version-20 renders off the initial path for a distant comparison.
+    // Decode the static artwork without creating thousands of inline SVG nodes.
     let comparisonObserver;
+    let started = false;
     function ensureComparison() {
-      if (cmpA && cmpB) return;
-      cmpA ??= compareSvg(false);
-      cmpB ??= compareSvg(true);
-      get("cmp-a").innerHTML = cmpA ?? "";
-      get("cmp-b").innerHTML = cmpB ?? "";
+      if (started) return;
+      started = true;
       comparisonObserver?.disconnect();
+      for (const { id, src, label } of layers) {
+        const image = document.createElement("img");
+        image.alt = label + " QR code";
+        image.draggable = false;
+        image.decoding = "async";
+        image.src = src;
+        get("cmp-" + id).replaceChildren(image);
+      }
     }
     if (typeof IntersectionObserver === "function") {
       comparisonObserver = new IntersectionObserver(entries => {
@@ -359,18 +350,15 @@ export function initGallery(document) {
     stage.addEventListener("pointerdown", e => { ensureComparison(); dragging = true; stage.setPointerCapture(e.pointerId); move(e.clientX); });
     stage.addEventListener("pointermove", e => { if (dragging) move(e.clientX); });
     stage.addEventListener("pointerup", () => { dragging = false; });
-    get("cmp-save-a").addEventListener("click", () => {
-      ensureComparison();
-      if (!cmpA) return toast("SVG unavailable");
-      saveSvg(cmpA, "cozy-square.svg");
-      toast("Square SVG saved");
-    });
-    get("cmp-save-b").addEventListener("click", () => {
-      ensureComparison();
-      if (!cmpB) return toast("SVG unavailable");
-      saveSvg(cmpB, "cozy-circle.svg");
-      toast("Circular SVG saved");
-    });
+    for (const { id, src, name, label } of layers) {
+      get("cmp-save-" + id).addEventListener("click", () => {
+        const link = document.createElement("a");
+        link.href = src;
+        link.download = name;
+        link.click();
+        toast(label + " SVG download started");
+      });
+    }
   }
 
   // ---- spec dialog ----

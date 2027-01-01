@@ -266,6 +266,7 @@ private fun sitePage(
         $extraHead
         </head>
         <body>
+          <a class="skip-link" href="#main-content">Skip to main content</a>
           <header class="site-bar">
             <a class="brand" href="index.html">
               <img class="brand-light" src="brand/mark-light.png" alt="" width="34" height="34"><img class="brand-dark" src="brand/mark-dark.png" alt="" width="34" height="34">
@@ -281,7 +282,7 @@ private fun sitePage(
               <a class="github" href="https://github.com/EugenePonomarev/dalma-qr">GitHub</a>
             </div>
           </header>
-          <main>
+          <main id="main-content" tabindex="-1">
         $content
           </main>
         $footer

@@ -68,6 +68,73 @@ EDIT = """async value => {
 }"""
 
 
+def profile_module():
+    """Instrument only the in-memory response for the profiling browser context."""
+    source = (SITE / "playground/main.mjs").read_text(encoding="utf-8")
+    start = source.index("  function updatePreview() {")
+    end = source.index("\n  }", start)
+    body = source[start:end]
+    boundaries = [
+        ("config", "currentConfig = config;"),
+        ("history", "record?.();"),
+        ("finders", "finders.sync(config, modules.manualRadius());"),
+        ("render", "const result = renderPreview(config, adapter, web.renderStyledQrSvg);"),
+        ("code", "updateCodeExample(config);"),
+        ("previewDom", "describeChecks = createChecks(config, adapter, analyze);"),
+        ("scanability", "updateScanability(config);"),
+    ]
+    body = body.replace("function updatePreview() {", """function updatePreview() {
+    const sample = window.bench.edit;
+    let last = performance.now();
+    function mark(key) {
+      const now = performance.now();
+      if (sample) sample[key] = now - last;
+      last = now;
+    }""")
+    for name, statement in boundaries:
+        if body.count(statement) != 1:
+            raise ValueError(f"Profiling hook missing or ambiguous: {statement}")
+        marker = f'mark("{name}");'
+        if name == "previewDom":
+            body = body.replace(statement, marker + "\n    " + statement)
+        else:
+            body = body.replace(statement, statement + "\n    " + marker)
+    return source[:start] + body + source[end:]
+
+
+PROFILE_EDIT = """async value => {
+    const input = document.querySelector('#content');
+    const image = document.querySelector('#preview');
+    const before = image.src;
+    const parts = {};
+    input.value = value;
+    window.bench.edit = parts;
+    const start = performance.now();
+    try {
+        input.dispatchEvent(new Event('input', {bubbles: true}));
+    } finally {
+        window.bench.edit = null;
+    }
+    const dispatched = performance.now();
+    if (parts.scanability === undefined || image.hidden || before === image.src)
+        throw Error("Missing instrumented preview update");
+    const measured = Object.values(parts).reduce((a, b) => a + b, 0);
+    await image.decode();
+    const decoded = performance.now();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const end = performance.now();
+    return {...parts, otherSync: dispatched - start - measured, sync: dispatched - start,
+            decodeWait: decoded - dispatched, frameWait: end - decoded, total: end - start};
+}"""
+
+
+def profile_edits(page, metrics):
+    for length in (64, 300, 600):
+        parts = page.evaluate(PROFILE_EDIT, "x" * length)
+        for name, duration in parts.items():
+            metrics[f"edit{length}_{name}Ms"] = duration
+
+
 def builder(page, metrics):
     cdp = page.context.new_cdp_session(page)
     metrics["heapBeforeBytes"] = cdp.send("Runtime.getHeapUsage")["usedSize"]
@@ -114,7 +181,7 @@ def resource_breakdown(entries, files):
     return dict(groups=groups, entries=sorted(entries, key=lambda e: -e["transferBytes"]))
 
 
-def measure(page, url, row, files):
+def measure(page, url, row, files, profile=False):
     errors = row["errors"]
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
@@ -152,7 +219,10 @@ def measure(page, url, row, files):
     if files is not None:
         row["resources"] = resource_breakdown(entries, files)
     if row["page"] == "playground":
-        builder(page, metrics)
+        if profile:
+            profile_edits(page, metrics)
+        else:
+            builder(page, metrics)
 
 
 GALLERY_INIT = """
@@ -238,17 +308,24 @@ def main():
     parser.add_argument("--pages", nargs="+", choices=PAGES, default=PAGES)
     parser.add_argument("--resources", action="store_true",
                         help="Capture navigation and resource timing before Builder interactions")
-    parser.add_argument("--gallery-comparison", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--builder-profile", action="store_true",
+                       help="Break down synchronous updates, decode and frame waits on Builder only")
+    modes.add_argument("--gallery-comparison", action="store_true",
                         help="Measure Gallery startup and scroll, then verify slider and SVG downloads")
     args = parser.parse_args()
     output = OUT.with_name("resources.json") if args.resources else OUT
     if args.gallery_comparison:
         args.pages = ["gallery"]
         output = OUT.with_name("gallery-comparison.json")
+    if args.builder_profile:
+        args.pages = ["playground"]
+        output = OUT.with_name("builder-profile.json")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     for name in args.pages:
         if not (SITE / f"{name}.html").is_file():
             raise SystemExit(f"Missing {name}.html. Run buildDocsSite first.")
+    module = profile_module() if args.builder_profile else None
     rows = []
     report = dict(commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
                                                 text=True).strip(),
@@ -271,7 +348,10 @@ def main():
                             try:
                                 if args.gallery_comparison:
                                     page.add_init_script(GALLERY_INIT)
-                                measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files)
+                                if module is not None:
+                                    page.route("**/playground/main.mjs", lambda route: route.fulfill(
+                                        status=200, content_type="text/javascript", body=module))
+                                measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files, args.builder_profile)
                                 if args.gallery_comparison:
                                     compare_gallery(page, row)
                             except Exception as exc:

@@ -769,6 +769,31 @@ for (const [content, state] of [["", "Unavailable"], ["a".repeat(3000), "Error"]
 console.log("Diamond scanability guidance: PASS");
 
 {
+  const variants = [
+    [{ finderOuterShape: "diamond" }, "frame"],
+    [{ finderCenterShape: "diamond" }, "center"],
+    [{ finderOuterShape: "diamond", finderCenterShape: "diamond" }, "frame and center"],
+  ];
+  for (const themeId of webThemeIds()) {
+    const input = { themeId, shape: "square" };
+    for (const [overrides, layer] of variants) {
+      const checks = inspectStyle({ ...input, ...overrides });
+      assert.equal(checks.state, "Warning", themeId);
+      assert.ok(checks.issues.includes("Diamond finder " + layer + ":"), themeId);
+      assert.doesNotMatch(checks.issues, /Diamond modules/);
+    }
+    assert.doesNotMatch(inspectStyle(input).issues, /Diamond finder/);
+  }
+  const both = inspectStyle({ shape: "diamond", finderOuterShape: "diamond" });
+  assert.match(both.issues, /Diamond modules/);
+  assert.match(both.issues, /Diamond finder frame:/);
+  for (const content of ["", "a".repeat(3000)]) {
+    assert.doesNotMatch(inspectStyle({ content, finderCenterShape: "diamond" }).issues, /Diamond finder/);
+  }
+}
+console.log("Diamond finder overrides and reset: PASS");
+
+{
   const input = { shape: "square", quietZoneModules: 4, sizePx: 256 };
   for (const [minVersion, pixels] of [[40, 1], [20, 2], [15, 3]]) {
     const config = createConfig({ ...base, ...input, minVersion });

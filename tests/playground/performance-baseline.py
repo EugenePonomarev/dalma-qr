@@ -94,7 +94,27 @@ def builder(page, metrics):
     metrics["heapAfterBytes"] = cdp.send("Runtime.getHeapUsage")["usedSize"]
 
 
-def measure(page, url, row):
+def resource_breakdown(entries, files):
+    groups = {}
+    for entry in entries:
+        path = entry["path"]
+        ext = Path(path).suffix.lower()
+        kind = {
+            ".js": "js", ".mjs": "js", ".html": "html", ".css": "css",
+            ".woff": "font", ".woff2": "font", ".ttf": "font",
+            ".png": "image", ".svg": "image", ".webp": "image",
+            ".jpg": "image", ".jpeg": "image", ".avif": "image",
+        }.get(ext, "other")
+        group = groups.setdefault(kind, dict(requests=0, transferBytes=0, decodedBytes=0))
+        group["requests"] += 1
+        for key in ("transferBytes", "decodedBytes"):
+            group[key] += entry[key]
+        if path in files:
+            entry["fileGzipEstimate"] = files[path]["gzipEstimate"]
+    return dict(groups=groups, entries=sorted(entries, key=lambda e: -e["transferBytes"]))
+
+
+def measure(page, url, row, files):
     errors = row["errors"]
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
@@ -107,16 +127,30 @@ def measure(page, url, row):
     page.wait_for_function("() => performance.getEntriesByName('first-contentful-paint').length")
     page.wait_for_timeout(500)
     metrics = row["metrics"]
-    metrics.update(page.evaluate("""() => {
+    snapshot = page.evaluate("""details => {
         const nav = performance.getEntriesByType('navigation')[0];
         const resources = performance.getEntriesByType('resource');
-        return {loadMs: nav.loadEventEnd, domMs: nav.domContentLoadedEventEnd,
+        const entries = details ? [nav, ...resources].map(r => {
+            const url = new URL(r.name);
+            return {
+                path: url.origin === location.origin ? decodeURIComponent(url.pathname.slice(1))
+                    : url.protocol + "//" + url.host,
+                initiator: r.initiatorType, transferBytes: r.transferSize,
+                decodedBytes: r.decodedBodySize, startMs: Math.round(r.startTime),
+                endMs: Math.round(r.responseEnd), durationMs: Math.round(r.duration)
+            };
+        }) : [];
+        return {entries, loadMs: nav.loadEventEnd, domMs: nav.domContentLoadedEventEnd,
             fcpMs: performance.getEntriesByName('first-contentful-paint')[0].startTime,
             requests: resources.length + 1,
             transferBytes: resources.reduce((s, r) => s + r.transferSize, nav.transferSize),
             longTasks: bench.longTasks.length, maxLongTaskMs: Math.max(0, ...bench.longTasks),
             ...(bench.ready ? {builderReadyMs: bench.ready} : {})};
-    }"""))
+    }""", files is not None)
+    entries = snapshot.pop("entries")
+    metrics.update(snapshot)
+    if files is not None:
+        row["resources"] = resource_breakdown(entries, files)
     if row["page"] == "playground":
         builder(page, metrics)
 
@@ -125,7 +159,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, default=3, choices=range(1, 21))
     parser.add_argument("--pages", nargs="+", choices=PAGES, default=PAGES)
+    parser.add_argument("--resources", action="store_true",
+                        help="Capture navigation and resource timing before Builder interactions")
     args = parser.parse_args()
+    output = OUT.with_name("resources.json") if args.resources else OUT
     OUT.parent.mkdir(parents=True, exist_ok=True)
     for name in args.pages:
         if not (SITE / f"{name}.html").is_file():
@@ -134,6 +171,7 @@ def main():
     report = dict(commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
                                                 text=True).strip(),
                   os=platform.platform(), runs=args.runs, files=inventory(), samples=rows, medians={})
+    files = {f["path"]: f for f in report["files"]} if args.resources else None
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(SITE))) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -149,7 +187,7 @@ def main():
                             page = browser.new_page(viewport=dict(width=width, height=900),
                                                     color_scheme="light", service_workers="block")
                             try:
-                                measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row)
+                                measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files)
                             except Exception as exc:
                                 row["errors"].append(f"{type(exc).__name__}: {exc}")
                             finally:
@@ -158,7 +196,7 @@ def main():
                                 print(name, width, row["errors"], flush=True)
                             else:
                                 samples.append(row["metrics"])
-                            OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
+                            output.write_text(json.dumps(report, indent=2), encoding="utf-8")
                         if len(samples) == args.runs:
                             summary = {k: round(statistics.median(s[k] for s in samples), 2)
                                        for k in samples[0]}
@@ -168,8 +206,8 @@ def main():
         finally:
             server.shutdown()
     report["failed"] = sum(bool(r["errors"]) for r in rows)
-    OUT.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print("Samples:", len(rows), "failed:", report["failed"], "report:", OUT)
+    output.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print("Samples:", len(rows), "failed:", report["failed"], "report:", output)
     if report["failed"]:
         raise SystemExit(1)
 

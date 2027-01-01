@@ -3,6 +3,7 @@ import argparse
 import gzip
 import json
 import platform
+import re
 import statistics
 import subprocess
 import threading
@@ -68,6 +69,39 @@ EDIT = """async value => {
 }"""
 
 
+def profile_web_module():
+    """Time nested encoder calls without relying on Kotlin/JS mangled method names."""
+    source = (SITE / "web/dalma-qr-dalma-qr-web.mjs").read_text(encoding="utf-8")
+    pattern = re.compile(r"QrCodeGenerator_instance\.([$\w]+)\((content,\s*request\.[$\w]+,"
+                         r"\s*request\.[$\w]+,\s*request\.[$\w]+)\)")
+    for function, stage in (("renderPreparedStyledQrSvg", "render"),
+                            ("analyzeStyledQrScanability", "scan")):
+        start = source.index(f"function {function}(")
+        end = source.index("\n}", start)
+        body = source[start:end]
+        matches = list(pattern.finditer(body))
+        if len(matches) != 1:
+            raise ValueError(f"Expected one encoder hook in {function}, found {len(matches)}")
+        match = matches[0]
+        call = f'benchMatrix("{stage}", "{match[1]}", [{match[2]}])'
+        source = source[:start] + body.replace(match[0], call) + source[end:]
+    return source + """
+function benchMatrix(stage, method, args) {
+    const edit = window.bench?.edit;
+    if (!edit) return QrCodeGenerator_instance[method](...args);
+    const start = performance.now();
+    const result = QrCodeGenerator_instance[method](...args);
+    const elapsed = performance.now() - start;
+    const trace = window.bench.matrix;
+    if (!trace.first) trace.first = [method, ...args];
+    trace.same &&= [method, ...args].every((v, i) => Object.is(v, trace.first[i]));
+    trace[stage + "Calls"]++;
+    trace[stage + "Ms"] += elapsed;
+    return result;
+}
+"""
+
+
 def profile_module():
     """Instrument only the in-memory response for the profiling browser context."""
     source = (SITE / "playground/main.mjs").read_text(encoding="utf-8")
@@ -108,12 +142,16 @@ PROFILE_EDIT = """async value => {
     const before = image.src;
     const parts = {};
     input.value = value;
+    const trace = window.bench.matrix = {
+        same: true, renderCalls: 0, scanCalls: 0, renderMs: 0, scanMs: 0
+    };
     window.bench.edit = parts;
     const start = performance.now();
     try {
         input.dispatchEvent(new Event('input', {bubbles: true}));
     } finally {
         window.bench.edit = null;
+        window.bench.matrix = null;
     }
     const dispatched = performance.now();
     if (parts.scanability === undefined || image.hidden || before === image.src)
@@ -123,7 +161,11 @@ PROFILE_EDIT = """async value => {
     const decoded = performance.now();
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const end = performance.now();
-    return {...parts, otherSync: dispatched - start - measured, sync: dispatched - start,
+    if (!trace.renderCalls || !trace.scanCalls) throw Error("Missing encoder measurements");
+    return {...parts, renderMatrix: trace.renderMs, scanMatrix: trace.scanMs,
+            renderExcludingMatrix: parts.render - trace.renderMs,
+            renderCalls: trace.renderCalls, scanCalls: trace.scanCalls,
+            sameMatrixInputs: Number(trace.same), otherSync: dispatched - start - measured, sync: dispatched - start,
             decodeWait: decoded - dispatched, frameWait: end - decoded, total: end - start};
 }"""
 
@@ -132,7 +174,8 @@ def profile_edits(page, metrics):
     for length in (64, 300, 600):
         parts = page.evaluate(PROFILE_EDIT, "x" * length)
         for name, duration in parts.items():
-            metrics[f"edit{length}_{name}Ms"] = duration
+            unit = "" if name.endswith("Calls") or name == "sameMatrixInputs" else "Ms"
+            metrics[f"edit{length}_{name}{unit}"] = duration
 
 
 def builder(page, metrics):
@@ -325,6 +368,7 @@ def main():
     for name in args.pages:
         if not (SITE / f"{name}.html").is_file():
             raise SystemExit(f"Missing {name}.html. Run buildDocsSite first.")
+    web_module = profile_web_module() if args.builder_profile else None
     module = profile_module() if args.builder_profile else None
     rows = []
     report = dict(commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
@@ -349,6 +393,8 @@ def main():
                                 if args.gallery_comparison:
                                     page.add_init_script(GALLERY_INIT)
                                 if module is not None:
+                                    page.route("**/web/dalma-qr-dalma-qr-web.mjs", lambda route: route.fulfill(
+                                        status=200, content_type="text/javascript", body=web_module))
                                     page.route("**/playground/main.mjs", lambda route: route.fulfill(
                                         status=200, content_type="text/javascript", body=module))
                                 measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files, args.builder_profile)

@@ -141,6 +141,42 @@ const logoBytes = await readFile("build/docs-site/playground/logo.png");
 const dataUri = "data:image/png;base64," + logoBytes.toString("base64");
 const logo = { dataUri, sizeFraction: 0.16, paddingFraction: 0.02, backgroundShape: "rounded-square" };
 const stamped = createConfig({ ...base, gradient, logo, content: "https://eugeneponomarev.github.io/dalma-qr/" });
+
+for (const platform of ["ios", "swiftui"]) {
+  for (const config of [inherited, stamped]) {
+    const original = generateExample(platform, config);
+    assert.match(original.code, /renderWithOptions\(/);
+    assert.match(original.code, /sizePoints: 240.0,/);
+    for (const [minVersion, maxVersion] of [[5, 40], [1, 12], [10, 10], [5, 15]]) {
+      const { code, note } = generateExample(platform, { ...config, minVersion, maxVersion });
+      assert.match(code, /renderWithRasterOptions\(/);
+      assert.ok(code.includes("sizeMode: .integermodules"));
+      assert.ok(code.includes(`logo: ${config.logo ? "logo" : "nil"},`));
+      assert.ok(code.includes(`minVersion: ${minVersion},`));
+      assert.ok(code.includes(`maxVersion: ${maxVersion}\n`));
+      assert.doesNotMatch(note, /automatic QR versions/);
+    }
+  }
+}
+for (const platform of ["android-view", "compose"]) {
+  for (const config of [inherited, stamped]) {
+    const original = generateExample(platform, config).code;
+    assert.match(original, platform === "compose" ? /StyledQrCode\(/ : /StyledQrView/);
+    for (const [minVersion, maxVersion] of [[5, 40], [1, 12], [10, 10], [5, 15]]) {
+      const { code, note } = generateExample(platform, { ...config, minVersion, maxVersion });
+      assert.match(code, /StyledQrBitmapRenderer\(\).renderWithOptions/);
+      assert.ok(code.includes(`minVersion = ${minVersion},`));
+      assert.ok(code.includes(`maxVersion = ${maxVersion},`));
+      assert.equal(code.includes("logo = logo,"), Boolean(config.logo));
+      assert.equal(code.includes("configuration.foregroundGradient"), Boolean(config.gradient));
+      assert.match(code, /setImageBitmap/);
+      assert.doesNotMatch(note, /automatic QR versions/);
+    }
+  }
+}
+console.log("Android View and Compose QR version bounds: PASS");
+console.log("UIKit and SwiftUI QR version bounds: PASS");
+
 assert.equal(adapter.scanability(stamped).logoIsRendered, true);
 assert.equal(adapter.scanability(inherited).logoIsRendered, false);
 assert.equal(withOutput(stamped, 512).logo, stamped.logo);
@@ -1527,6 +1563,13 @@ if (process.argv.includes("--emit-kotlin")) {
 
   await mkdir(viewFixtureDirectory, { recursive: true });
 
+  const boundedConfig = { ...tinted, minVersion: 10, maxVersion: 10 };
+  await writeFile(
+    new URL("GeneratedBoundedCompose.kt", composeFixtureDirectory),
+    "package playground.bounded\n\n" + generateExample("compose", boundedConfig).code + "\n",
+    "utf8",
+  );
+
   const viewFixture = [
     "package playground.generated",
     "",
@@ -1549,6 +1592,10 @@ if (process.argv.includes("--emit-kotlin")) {
     "    }",
     "}",
     "",
+    "class BoundedViewActivityFixture : Activity() {",
+    generateExample("android-view", boundedConfig).code.split(activityMarker)[1]
+      .split("\n").map(line => line ? "    " + line : "").join("\n"),
+    "}",
     "class GeneratedViewActivityFixture : Activity() {",
     "    fun configureGeneratedView() {",
     indentedActivityBody,

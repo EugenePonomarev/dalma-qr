@@ -746,6 +746,21 @@ for (const size of PNG_SIZES) {
 }
 assert.equal(calls, 1 + PNG_SIZES.length);
 
+{
+  const config = createConfig({ ...base, minVersion: 20, maxVersion: 20, quietZoneModules: 4, shape: "diamond" });
+  for (const mode of ["integer-modules", "fit"]) {
+    for (const size of [104, 105, 314, 315]) {
+      const options = adapter.scanability(config);
+      options.output = new StyledQrExportOptions(size, mode);
+      const report = analyzeStyledQrScanability(config.content, options).report;
+      const pitch = mode === "fit" ? size / 105 : Math.floor(size / 105);
+      assert.equal(report.isRenderable, size >= 105);
+      assert.equal(report.measurements.pixelsPerModule, size < 105 ? null : pitch);
+      assert.equal(report.warnings.length, 0);
+    }
+  }
+}
+console.log("Web raster pitch and renderability boundaries: PASS");
 function inspectStyle(input) {
   const config = createConfig({ ...base, ...input });
   return createChecks(config, adapter, analyzeStyledQrScanability)(config.output, true);

@@ -7,6 +7,18 @@ import { makeSwiftCode } from "./swift.mjs";
 
 export function generateExample(platform, config) {
   const example = platformExample(platform, config);
+  if (config.output?.format === "png") {
+    const sizing = {
+      android: "Kotlin Core returns SVG.",
+      "android-view": "The Android view measures 240 dp.",
+      compose: "The Compose example uses 240 dp.",
+      ios: "UIKit uses 240 points at the screen scale.",
+      swiftui: "SwiftUI uses 240 points at the screen scale.",
+    };
+    if (typeof sizing[platform] === "string") {
+      example.note += ` The ${config.output.sizePx} px setting controls PNG export. ${sizing[platform]}`;
+    }
+  }
   if (config.logo) {
     const hints = {
       web: "Call renderWithLogo with a base64 image data URI.",

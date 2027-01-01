@@ -142,6 +142,29 @@ const dataUri = "data:image/png;base64," + logoBytes.toString("base64");
 const logo = { dataUri, sizeFraction: 0.16, paddingFraction: 0.02, backgroundShape: "rounded-square" };
 const stamped = createConfig({ ...base, gradient, logo, content: "https://eugeneponomarev.github.io/dalma-qr/" });
 
+
+for (const sample of [inherited, stamped, { ...stamped, minVersion: 10, maxVersion: 10 }]) {
+  for (const platform of platforms) {
+    const svg = generateExample(platform, withOutput(sample, null));
+    assert.doesNotMatch(svg.note, /controls PNG export/);
+    for (const size of PNG_SIZES) {
+      const png = generateExample(platform, withOutput(sample, size));
+      if (webPlatforms.includes(platform)) {
+        assert.ok(png.code.includes(`new StyledQrExportOptions(${size}, "integer-modules")`));
+        assert.match(png.code, /await renderStyledQrPng/);
+        assert.doesNotMatch(png.note, /controls PNG export/);
+      } else {
+        assert.equal(png.code, svg.code);
+        assert.ok(png.note.includes(`${size} px setting controls PNG export`));
+        const unit = platform === "android" ? "SVG" : swiftPlatforms.includes(platform) ? "240 points" : "240 dp";
+        assert.ok(png.note.includes(unit));
+        if (sample.logo) assert.equal(png.note.split(". ").at(-1), svg.note.split(". ").at(-1));
+      }
+    }
+  }
+}
+console.log("PNG export and native example dimensions: PASS");
+
 for (const platform of ["ios", "swiftui"]) {
   for (const config of [inherited, stamped]) {
     const original = generateExample(platform, config);
@@ -533,7 +556,10 @@ const pngExample = withOutput(styled, 512);
 for (const platform of [...kotlinPlatforms, ...swiftPlatforms]) {
   const example = generateExample(platform, styled);
   assert.ok(example.language && example.note && example.code.includes("#103456"));
-  assert.deepEqual(generateExample(platform, pngExample), example);
+  const png = generateExample(platform, pngExample);
+  assert.deepEqual({ ...png, note: example.note }, example);
+  assert.ok(png.note.startsWith(example.note), platform);
+  assert.match(png.note, /512 px/, platform);
   assert.doesNotMatch(generateExample(platform, inherited).code, /foregroundHex =|moduleShape =/);
 }
 assert.match(generateExample("web", pngExample).code, /StyledQrExportOptions\(512,/);
@@ -1654,7 +1680,7 @@ assert.ok(
   "Generated Swift theme configuration is missing",
 );
 
-for (const sample of [inherited, painted, tinted]) {
+for (const sample of [inherited, painted, tinted, boundedConfig, { ...inherited, minVersion: 5 }]) {
   const ui = generateExample("ios", sample).code;
   const swiftUI = generateExample("swiftui", sample).code;
   assert.equal(swiftUI.split("struct QrCodeView")[0], "import SwiftUI\n" + ui.split("func showQr")[0]);
@@ -1686,6 +1712,8 @@ await writeFile(
     swiftUIView.slice(swiftUIView.lastIndexOf("@MainActor")),
     ...extraSwift,
     swiftRenderer(tinted),
+    swiftRenderer(boundedConfig).replace("func makeQrImage(", "func makeBoundedLogoQrImage("),
+    swiftRenderer({ ...inherited, minVersion: 5 }).replace("func makeQrImage(", "func makeBoundedQrImage("),
     swiftRenderer(painted).replace("func makeQrImage()", "func makeGradientQrImage()"),
   ].join("\n\n") + "\n",
   "utf8",

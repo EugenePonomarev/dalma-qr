@@ -1564,6 +1564,38 @@ assert.equal(elements["copy-code"].disabled, false);
 assert.match(elements["generated-code"].textContent, /example\.com/);
 console.log("Playground preview and platform checks: PASS");
 
+// Execute the generated ES module against the same local build as the preview.
+const parityModuleUrl = new URL("../../build/docs-site/web/dalma-qr-dalma-qr-web.mjs", import.meta.url);
+let webParityCount = 0;
+for (const [themeId] of themeParityCases) {
+  const custom = { gradient: asymmetricGradient, moduleScale: 0.73, quietZoneModules: 6 };
+  for (const [variant, overrides] of [
+    ["default", {}], ["custom", custom], ["logo", { ...custom, logo: tintedLogo }],
+  ]) {
+    const label = themeId + "/" + variant;
+    const config = createConfig({ content: stamped.content, themeId, errorCorrection: "H", ...overrides });
+    const preview = renderPreview(config, adapter, renderStyledQrSvg);
+    assert.ok(preview.svg?.includes("<svg"), label + ": " + preview.message);
+    const { code } = generateExample("web", config);
+    assert.ok(code.includes('from "dalma-qr"'), label);
+    // Keep console output local to each example, including asynchronous logo calls.
+    const source = [
+      "export const output = [];",
+      "const console = { log: value => output.push(value), error: (...args) => { throw Error(args.join(' ')); } };",
+      code.replace('from "dalma-qr"', () => "from " + JSON.stringify(parityModuleUrl.href)),
+    ].join("\n");
+    const example = await import("data:text/javascript;base64," + Buffer.from(source).toString("base64"));
+    if (config.logo) {
+      const result = await example.renderWithLogo(config.logo.dataUri);
+      assert.equal(result.svg, preview.svg, label + " return value");
+    }
+    assert.deepEqual(example.output, [preview.svg], label + " console output");
+    webParityCount++;
+  }
+}
+assert.equal(webParityCount, 21);
+console.log("Builder and generated JavaScript SVG parity: PASS (" + webParityCount + ")");
+
 if (process.argv.includes("--emit-kotlin")) {
   // Generate a real example with non-default settings and characters
   // that require escaping in Kotlin.

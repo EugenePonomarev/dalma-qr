@@ -768,6 +768,31 @@ for (const [content, state] of [["", "Unavailable"], ["a".repeat(3000), "Error"]
 }
 console.log("Diamond scanability guidance: PASS");
 
+{
+  const input = { shape: "square", quietZoneModules: 4, sizePx: 256 };
+  for (const [minVersion, pixels] of [[40, 1], [20, 2], [15, 3]]) {
+    const config = createConfig({ ...base, ...input, minVersion });
+    const checks = createChecks(config, adapter, analyzeStyledQrScanability);
+    for (const expanded of [false, true]) {
+      const small = checks(config.output, expanded);
+      assert.equal(small.measurements.pixelsPerModule, pixels);
+      assert.equal(small.state, pixels < 3 ? "Warning" : "Passed");
+      assert.equal(small.issues.includes("px per module"), pixels < 3);
+      assert.equal(small.details.includes("PNG resolution"), pixels < 3);
+    }
+    for (const size of [1024, null]) {
+      assert.equal(checks(withOutput(config, size).output, true).state, "Passed");
+    }
+  }
+  const combined = inspectStyle({ ...input, shape: "diamond", minVersion: 20 });
+  assert.match(combined.issues, /Diamond modules/);
+  assert.match(combined.issues, /2 px per module/);
+  const invalid = inspectStyle({ ...input, quietZoneModules: 150 });
+  assert.equal(invalid.state, "Error");
+  assert.doesNotMatch(invalid.issues, /px per module/);
+}
+console.log("PNG resolution guidance and SVG isolation: PASS");
+
 const low = inspectStyle({ colors: { foreground: "#3eab36" } });
 assert.equal(low.state, "Warning");
 assert.match(low.issues, /2\.96:1/);

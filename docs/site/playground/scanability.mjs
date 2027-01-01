@@ -92,6 +92,12 @@ export function createChecks(config, adapter, analyze) {
     const messages = [...report.errors, ...report.warnings]
       .map(issue => guidance(issue, contrast, measurements));
     if (smallMargin) messages.push("Leave at least 4 clear modules on each side.");
+    // Builder heuristic for integer PNG exports. This is not a decoder limit.
+    const pixels = measurements.pixelsPerModule;
+    const lowResolution = !errors && output.format === "png" && pixels > 0 && pixels < 3;
+    if (lowResolution) {
+      messages.push(`This PNG has only ${pixels} px per module. Choose a larger PNG and test it at the intended display or print size.`);
+    }
     const diamond = !errors && effectiveModuleShape(config.themeId, config.modules.shape) === "diamond";
     if (diamond) {
       messages.push("Diamond modules can be harder to scan, especially in dense QR codes. Test the exported code at its intended size.");
@@ -101,6 +107,7 @@ export function createChecks(config, adapter, analyze) {
     if (state === "Passed") lines.push("No errors found in the checks performed.");
     for (const issue of report.errors) lines.push(`Error: ${issue.code}`);
     for (const issue of report.warnings) lines.push(`Warning: ${issue.code}`);
+    if (lowResolution) lines.push("Builder tip: Low PNG resolution can make individual modules harder to distinguish.");
     if (diamond) lines.push("Builder tip: These checks do not decode the image. Shorter content may help keep diamond modules distinct.");
     lines.push(`QR version: ${measurements.version} (${measurements.matrixModules} × ${measurements.matrixModules} modules)`);
     lines.push(`Quiet zone: ${measurements.quietZoneModules} modules per side`);

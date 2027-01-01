@@ -1,4 +1,5 @@
 """Independent interactive Builder accessibility scenarios (S11.5A)."""
+import base64
 import json
 import threading
 from functools import partial
@@ -78,6 +79,45 @@ def scenario(page, name):
         expect(page.locator("#direction-label")).to_have_text("Left to right")
         expect(page.locator("#gradient-start-hex")).to_have_value("#142080")
         changed(page, before)
+    elif name in ("A06", "A07"):
+        with page.expect_file_chooser() as chooser:
+            activate(page, "#logo-choose")
+        image = page.evaluate("""() => {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 32;
+            canvas.getContext("2d").fillRect(4, 4, 24, 24);
+            return canvas.toDataURL().split(",")[1];
+        }""")
+        chooser.value.set_files(dict(name="logo.png", mimeType="image/png",
+                                     buffer=base64.b64decode(image)))
+        expect(page.locator("#logo-name")).to_have_text("logo.png")
+        expect(page.locator("#logo-settings")).to_be_visible()
+        expect(page.locator("#logo-choose")).to_have_accessible_name("Replace image")
+        expect(page.locator("#logo-remove")).to_be_visible()
+        expect(page.locator("#logo-budget")).to_be_visible()
+        changed(page, before)
+        if name == "A07":
+            uploaded = page.locator("#preview").get_attribute("src")
+            expect(activate(page, "#logo-size", "ArrowLeft")).to_have_value("15")
+            expect(page.locator("#logo-size-label")).to_have_text("15%")
+            expect(activate(page, "#logo-padding", "ArrowLeft")).to_have_value("1")
+            expect(page.locator("#logo-padding-label")).to_have_text("1%")
+            circle = activate(page, '#logo-shapes button[value="circle"]')
+            expect(circle).to_have_attribute("aria-pressed", "true")
+            expect(page.locator("#logo-radius-row")).to_be_hidden()
+            changed(page, uploaded)
+    elif name == "A11":
+        warning = page.locator("#zone-warning")
+        expect(warning).to_be_hidden()
+        expect(activate(page, '#zone input[value="0"]', "Space")).to_be_checked()
+        expect(warning).to_be_visible()
+        expect(warning).to_have_attribute("role", "status")
+        expect(warning).to_contain_text("4 modules")
+        changed(page, before)
+        activate(page, "#checks > summary")
+        expect(page.locator("#measurements")).to_be_visible()
+    else:
+        raise ValueError(name)
     preview(page)
 
 
@@ -114,7 +154,7 @@ def main():
                 browser = pw.chromium.launch()
                 for width in (390, 1440):
                     for theme in ("light", "dark"):
-                        for name in ("A01", "A02", "A03", "A04", "A05"):
+                        for name in ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A11"):
                             row = dict(case=name, width=width, theme=theme, errors=[], browser=browser.version)
                             rows.append(row)
                             page = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme)

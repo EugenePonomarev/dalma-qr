@@ -1,4 +1,4 @@
-"""Independent interactive Builder accessibility scenarios (S11.5A)."""
+"""Independent interactive Builder accessibility scenarios."""
 import base64
 import json
 import threading
@@ -67,7 +67,43 @@ def check_clipboard(expected, actual):
     return "exact" if expected == actual else "crlf"
 
 
-def scenario(page, name):
+def contrast(page, foreground, background, minimum, prop="color"):
+    colors = page.evaluate("""([fg, bg, prop]) => [
+        getComputedStyle(document.querySelector(fg))[prop],
+        getComputedStyle(document.querySelector(bg)).backgroundColor
+    ]""", [foreground, background, prop])
+
+    def luminance(rgb):
+        if not rgb.startswith("rgb("):
+            raise ValueError(f"Expected opaque sRGB for {foreground}: {rgb}")
+        channels = [int(value) / 255 for value in rgb[4:-1].split(",")]
+        linear = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+        return sum(a * b for a, b in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+    low, high = sorted(map(luminance, colors))
+    ratio = (high + 0.05) / (low + 0.05)
+    if ratio < minimum:
+        raise AssertionError(f"{foreground} {prop} contrast {ratio:.2f}:1 below {minimum}:1")
+    return round(ratio, 2)
+
+
+def check_focus(page, selector):
+    target = page.locator(selector)
+    expect(target).to_be_focused()
+    expect(target).to_be_in_viewport(ratio=1)
+    target.evaluate("""el => {
+        const box = el.getBoundingClientRect();
+        const bar = document.querySelector(".jump-links").getBoundingClientRect();
+        const style = getComputedStyle(el);
+        const edge = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        if (!el.matches(":focus-visible") || style.outlineStyle === "none" ||
+            box.top - edge < bar.bottom || box.bottom + edge > innerHeight ||
+            box.left - edge < 0 || box.right + edge > innerWidth)
+            throw new Error(el.id + " focus ring missing or clipped");
+    }""")
+
+
+def scenario(page, name, row):
     before = page.locator("#preview").get_attribute("src")
     if name == "A01":
         expect(page.locator('#presets button[value="fintech"]')).to_have_attribute("aria-pressed", "true")
@@ -226,6 +262,27 @@ def scenario(page, name):
         expect(button).to_have_text("Copied")
         match = check_clipboard(page.locator("#generated-code").text_content(),
                                 page.evaluate("navigator.clipboard.readText()"))
+    elif name == "A17":
+        page.locator("#content").fill("Focus and contrast")
+        expect(page.locator("#undo")).to_be_enabled()
+        row["contrast"] = {
+            "content": contrast(page, "#content", "#content", 4.5),
+            "undoIcon": contrast(page, "#undo span", "#undo", 3),
+        }
+        page.keyboard.press("Tab")
+        page.keyboard.press("Shift+Tab")
+        check_focus(page, "#content")
+    elif name == "A18":
+        page.keyboard.press("Tab")
+        download = '#download button[value="512"]'
+        page.locator(download).focus()
+        page.locator(download).evaluate("el => el.scrollIntoView({block:'start'})")
+        check_focus(page, download)
+        page.locator("#copy-code").focus()
+        check_focus(page, "#copy-code")
+        row["contrast"] = {
+            "copyOutline": contrast(page, "#copy-code", ".toolbar", 3, "outlineColor"),
+        }
     else:
         raise ValueError(name)
     preview(page)
@@ -243,7 +300,7 @@ def audit(page, url, row):
                            arg=row["theme"])
     preview(page)
     page.evaluate("document.fonts.ready.then(() => true)")
-    match = scenario(page, row["case"])
+    match = scenario(page, row["case"], row)
     if match:
         row["clipboardMatch"] = match
     row["focus"] = page.evaluate("() => ({tag:document.activeElement.tagName, id:document.activeElement.id})")
@@ -268,7 +325,7 @@ def main():
                 browser = pw.chromium.launch()
                 for width in (390, 1440):
                     for theme in ("light", "dark"):
-                        for number in range(1, 17):
+                        for number in range(1, 19):
                             name = f"A{number:02d}"
                             row = dict(case=name, width=width, theme=theme, errors=[], browser=browser.version)
                             rows.append(row)

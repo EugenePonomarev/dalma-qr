@@ -155,14 +155,84 @@ def measure(page, url, row, files):
         builder(page, metrics)
 
 
+GALLERY_INIT = """
+const galleryTiming = window.galleryTiming = {tasks: [], insertions: []};
+const record = entries => {
+    for (const e of entries) galleryTiming.tasks.push({start: e.startTime, duration: e.duration});
+};
+const tasks = new PerformanceObserver(list => record(list.getEntries()));
+tasks.observe({type: "longtask", buffered: true});
+galleryTiming.flush = () => record(tasks.takeRecords());
+document.addEventListener("DOMContentLoaded", () => {
+    const stage = document.querySelector("#compare-stage");
+    if (!stage) return;
+    galleryTiming.domTop = stage.getBoundingClientRect().top;
+});
+new MutationObserver(records => {
+    for (const r of records) {
+        if (r.target.id !== "cmp-a" && r.target.id !== "cmp-b") continue;
+        if (!r.target.querySelector("svg")) continue;
+        galleryTiming.insertions.push({
+            id: r.target.id, time: performance.now()
+        });
+    }
+}).observe(document, {childList: true, subtree: true});
+"""
+
+
+def compare_gallery(page, row):
+    page.evaluate("""() => {
+        const g = window.galleryTiming;
+        const stage = document.querySelector('#compare-stage');
+        g.beforeTop = stage.getBoundingClientRect().top;
+        g.alreadyRendered = !!document.querySelector('#cmp-a svg') && !!document.querySelector('#cmp-b svg');
+        g.scrollStart = performance.now();
+        stage.scrollIntoView({block: 'center', behavior: 'instant'});
+    }""")
+    page.wait_for_function("""() => document.querySelector('#cmp-a svg') !== null &&
+        document.querySelector('#cmp-b svg') !== null""", timeout=10000)
+    page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() =>
+        requestAnimationFrame(() => { window.galleryTiming.end = performance.now(); resolve(); })))""")
+    page.wait_for_timeout(100)
+    timing = page.evaluate("""() => {
+        const g = window.galleryTiming;
+        g.flush();
+        const {flush, ...data} = g;
+        return data;
+    }""")
+    row["comparison"] = timing
+    tasks = [e["duration"] for e in timing["tasks"] if timing["scrollStart"] <= e["start"] < timing["end"]]
+    row["metrics"].update(renderedBeforeScroll=int(timing["alreadyRendered"]),
+                          scrollToFramesMs=timing["end"] - timing["scrollStart"],
+                          scrollMaxLongTaskMs=max(tasks, default=0))
+    slider = page.locator("#cmp-range")
+    slider.press("ArrowRight")
+    if page.locator("#cmp-pct").inner_text().strip() != slider.input_value() + "%" or slider.input_value() == "50":
+        raise AssertionError("Comparison slider did not update")
+    for layer in ("a", "b"):
+        with page.expect_download(timeout=10000) as pending:
+            page.locator("#cmp-save-" + layer).click()
+        download = pending.value
+        data = download.path().read_bytes()
+        download.delete()
+        if b"<svg" not in data or b"</svg>" not in data:
+            raise AssertionError(f"Invalid comparison SVG {layer}")
+        row["metrics"][f"layer{layer.upper()}Bytes"] = len(data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=int, default=3, choices=range(1, 21))
     parser.add_argument("--pages", nargs="+", choices=PAGES, default=PAGES)
     parser.add_argument("--resources", action="store_true",
                         help="Capture navigation and resource timing before Builder interactions")
+    parser.add_argument("--gallery-comparison", action="store_true",
+                        help="Measure Gallery startup and scroll, then verify slider and SVG downloads")
     args = parser.parse_args()
     output = OUT.with_name("resources.json") if args.resources else OUT
+    if args.gallery_comparison:
+        args.pages = ["gallery"]
+        output = OUT.with_name("gallery-comparison.json")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     for name in args.pages:
         if not (SITE / f"{name}.html").is_file():
@@ -187,7 +257,11 @@ def main():
                             page = browser.new_page(viewport=dict(width=width, height=900),
                                                     color_scheme="light", service_workers="block")
                             try:
+                                if args.gallery_comparison:
+                                    page.add_init_script(GALLERY_INIT)
                                 measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files)
+                                if args.gallery_comparison:
+                                    compare_gallery(page, row)
                             except Exception as exc:
                                 row["errors"].append(f"{type(exc).__name__}: {exc}")
                             finally:

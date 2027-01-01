@@ -235,6 +235,72 @@ for (const [shape, name] of [["square", "Square"], ["rounded-square", "RoundedSq
   }
 }
 console.log("Native logo examples and theme inheritance: PASS");
+
+const asymmetricGradient = {
+  startColor: "#163859",
+  endColor: "#702461",
+  startX: 0.13,
+  startY: 0.27,
+  endX: 0.84,
+  endY: 0.91,
+};
+
+const gradientLogoConfig = createConfig({
+  ...base,
+  content: stamped.content,
+  gradient: asymmetricGradient,
+  logo: tintedLogo,
+  colors: { foreground: "#112244", foregroundAlpha: 0 },
+});
+
+const gradientLogoOptions = adapter.style(gradientLogoConfig);
+
+assert.equal(gradientLogoOptions.foregroundHex, null);
+assert.equal(gradientLogoOptions.foregroundAlpha, null);
+
+for (const key of ["startX", "startY", "endX", "endY"]) {
+  assert.equal(
+    gradientLogoOptions.foregroundGradient[key],
+    asymmetricGradient[key],
+    key,
+  );
+}
+
+for (const platform of platforms) {
+  for (const config of [
+    gradientLogoConfig,
+    withOutput(gradientLogoConfig, 1024),
+  ]) {
+    const { code, note } = generateExample(platform, config);
+
+    for (const key of ["startX", "startY", "endX", "endY"]) {
+      assert.ok(
+        code.includes(`${key} = ${asymmetricGradient[key]}`),
+        `${platform}: incorrect gradient ${key}`,
+      );
+    }
+
+    if (webPlatforms.includes(platform)) {
+      assert.ok(
+        code.includes('StyledQrGradientOptions("#163859", "#702461")'),
+        `${platform}: incorrect gradient stops`,
+      );
+    } else {
+      assert.ok(code.includes('startColorHex = "#163859"'), platform);
+      assert.ok(code.includes('endColorHex = "#702461"'), platform);
+    }
+
+    assert.doesNotMatch(code, /foregroundAlpha|foregroundHex/);
+    assert.ok(code.includes("sizeFraction = 0.16"), platform);
+    assert.ok(code.includes("paddingFraction = 0.02"), platform);
+    assert.ok(code.includes("backgroundAlpha = 128"), platform);
+    assert.ok(code.includes("cornerRadiusFraction = 0.35"), platform);
+    assert.ok(!code.includes(dataUri), platform);
+    assert.ok(!note.includes(dataUri), platform);
+  }
+}
+
+console.log("Gradient and logo parity across seven platforms: PASS");
 assert.equal(adapter.style(tinted).logo.backgroundAlpha, 128);
 assert.equal(adapter.style(tinted).logo.backgroundHex, "#efdeff");
 assert.match(generateExample("web", tinted).code, /options.logo.cornerRadiusFraction = 0.35/);

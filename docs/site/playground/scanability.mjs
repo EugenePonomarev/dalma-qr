@@ -94,9 +94,16 @@ export function createChecks(config, adapter, analyze) {
     if (smallMargin) messages.push("Leave at least 4 clear modules on each side.");
     // Builder heuristic for integer PNG exports. This is not a decoder limit.
     const pixels = measurements.pixelsPerModule;
-    const lowResolution = !errors && output.format === "png" && pixels > 0 && pixels < 3;
+    const targetPitch = 3;
+    const lowResolution = !errors && output.format === "png" && pixels > 0 && pixels < targetPitch;
     if (lowResolution) {
-      messages.push(`This PNG has only ${pixels} px per module. Choose a larger PNG and test it at the intended display or print size.`);
+      // IntegerModules includes both margins. Avoid extra analyses in compact mode.
+      const modules = measurements.matrixModules + 2 * measurements.quietZoneModules;
+      const size = PNG_SIZES.find(px => px > output.sizePx && px >= modules * targetPitch);
+      const advice = size
+        ? `Try ${size} px (${Math.floor(size / modules)} px per module).`
+        : `No PNG preset reaches ${targetPitch} px per module. Try SVG or reduce the module count.`;
+      messages.push(`This PNG has only ${pixels} px per module. ${advice} Test at the intended display or print size.`);
     }
     const diamond = !errors && effectiveModuleShape(config.themeId, config.modules.shape) === "diamond";
     if (diamond) {

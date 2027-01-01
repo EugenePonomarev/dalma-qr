@@ -793,6 +793,36 @@ console.log("Diamond scanability guidance: PASS");
 }
 console.log("PNG resolution guidance and SVG isolation: PASS");
 
+{
+  const input = { shape: "square", sizePx: 256, quietZoneModules: 4 };
+  for (const [minVersion, size, pitch] of [[20, 512, 4], [40, 1024, 5]]) {
+    const config = createConfig({ ...base, ...input, minVersion });
+    let analyses = 0;
+    const check = createChecks(config, adapter, (...args) => {
+      analyses++;
+      return analyzeStyledQrScanability(...args);
+    });
+    const compact = check(config.output, false);
+    assert.equal(analyses, 1);
+    assert.ok(compact.issues.includes(`Try ${size} px (${pitch} px per module)`));
+    const expanded = check(config.output, true);
+    assert.equal(expanded.issues, compact.issues);
+    assert.equal(expanded.sizes.find(s => s.pixels >= 3).size, size);
+    assert.equal(check(withOutput(config, size).output, false).state, "Passed");
+  }
+  for (const char of ["a", "я"]) {
+    const report = inspectStyle({ ...input, content: char.repeat(600) });
+    const target = report.sizes.find(s => s.pixels >= 3);
+    assert.ok(report.issues.includes(`Try ${target.size} px (${target.pixels} px per module)`));
+  }
+  const wide = inspectStyle({ ...input, minVersion: 20, quietZoneModules: 40 });
+  assert.match(wide.issues, /Try 1024 px/);
+  const largest = inspectStyle({ ...input, sizePx: 2048, quietZoneModules: 400 });
+  assert.match(largest.issues, /No PNG preset/);
+  assert.doesNotMatch(largest.issues, /Try \d+ px/);
+}
+console.log("PNG size guidance from encoded matrix and quiet zone: PASS");
+
 const low = inspectStyle({ colors: { foreground: "#3eab36" } });
 assert.equal(low.state, "Warning");
 assert.match(low.issues, /2\.96:1/);

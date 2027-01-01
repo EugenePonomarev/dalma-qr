@@ -244,11 +244,12 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
     return config;
   }
 
-  async function downloadImage(size) {
+  async function downloadImage(size, button) {
     if (currentSvg == null || download.disabled) return;
     const selected = Array.from(outputGroup.querySelectorAll("input")).find(input => input.value === size);
     selected.checked = true;
     const config = selectOutput(size);
+    const restoreFocus = document.activeElement === button;
     download.disabled = true;
     download.setAttribute("aria-busy", "true");
     if (config.output.format === "png") {
@@ -257,6 +258,9 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
     const result = await exporter.download(config, currentSvg);
     if (!result) return;
     download.disabled = false;
+    if (restoreFocus && document.activeElement === document.body) {
+      button.focus({ preventScroll: true });
+    }
     download.removeAttribute("aria-busy");
     setStatus(result);
   }
@@ -304,7 +308,7 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   });
   checks.addEventListener("toggle", () => updateScanability(currentConfig));
   for (const button of download.querySelectorAll("button[value]")) {
-    button.addEventListener("click", () => downloadImage(button.value));
+    button.addEventListener("click", () => downloadImage(button.value, button));
   }
   copyCode.addEventListener("click", copyGeneratedCode);
 

@@ -240,7 +240,7 @@ export function initGallery(document) {
 
   let observer;
   function observeReveals() {
-    if (reduceMotion || !("IntersectionObserver" in window)) {
+    if (reduceMotion || typeof IntersectionObserver !== "function") {
       document.querySelectorAll(".reveal").forEach(el => el.classList.add("in")); return;
     }
     observer?.disconnect();
@@ -328,22 +328,49 @@ export function initGallery(document) {
   let cmpA = null, cmpB = null;
   function setSplit(v) { stage.style.setProperty("--split", v + "%"); get("cmp-pct").textContent = v + "%"; }
   if (stage) {
-    cmpA = compareSvg(false); cmpB = compareSvg(true);
-    get("cmp-a").innerHTML = cmpA ?? ""; get("cmp-b").innerHTML = cmpB ?? "";
+    // Keep both version-20 renders off the initial path for a distant comparison.
+    let comparisonObserver;
+    function ensureComparison() {
+      if (cmpA && cmpB) return;
+      cmpA ??= compareSvg(false);
+      cmpB ??= compareSvg(true);
+      get("cmp-a").innerHTML = cmpA ?? "";
+      get("cmp-b").innerHTML = cmpB ?? "";
+      comparisonObserver?.disconnect();
+    }
+    if (typeof IntersectionObserver === "function") {
+      comparisonObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) ensureComparison();
+      }, { rootMargin: "600px 0px" });
+      comparisonObserver.observe(stage);
+    } else {
+      ensureComparison();
+    }
     setSplit(50);
     const range = get("cmp-range");
-    range.addEventListener("input", () => setSplit(Number(range.value)));
+    range.addEventListener("focus", ensureComparison);
+    range.addEventListener("input", () => { ensureComparison(); setSplit(Number(range.value)); });
     let dragging = false;
     const move = clientX => {
       const rect = stage.getBoundingClientRect();
       const v = Math.max(0, Math.min(100, Math.round((clientX - rect.left) / rect.width * 100)));
       range.value = String(v); setSplit(v);
     };
-    stage.addEventListener("pointerdown", e => { dragging = true; stage.setPointerCapture(e.pointerId); move(e.clientX); });
+    stage.addEventListener("pointerdown", e => { ensureComparison(); dragging = true; stage.setPointerCapture(e.pointerId); move(e.clientX); });
     stage.addEventListener("pointermove", e => { if (dragging) move(e.clientX); });
     stage.addEventListener("pointerup", () => { dragging = false; });
-    get("cmp-save-a").addEventListener("click", () => { saveSvg(cmpA, "cozy-square.svg"); toast("Square SVG saved"); });
-    get("cmp-save-b").addEventListener("click", () => { saveSvg(cmpB, "cozy-circle.svg"); toast("Circular SVG saved"); });
+    get("cmp-save-a").addEventListener("click", () => {
+      ensureComparison();
+      if (!cmpA) return toast("SVG unavailable");
+      saveSvg(cmpA, "cozy-square.svg");
+      toast("Square SVG saved");
+    });
+    get("cmp-save-b").addEventListener("click", () => {
+      ensureComparison();
+      if (!cmpB) return toast("SVG unavailable");
+      saveSvg(cmpB, "cozy-circle.svg");
+      toast("Circular SVG saved");
+    });
   }
 
   // ---- spec dialog ----

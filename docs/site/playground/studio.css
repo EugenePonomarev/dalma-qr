@@ -311,6 +311,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .toolbar input:checked + span { background: #eeebff; color: #15151b; }
 #copy-code { margin-left: auto; flex: none; }
 #copy-code:hover { border-color: white; }
+#copy-code:focus-visible, .toolbar .choices input:focus-visible + span { outline-color: white; }
 pre { margin: 0; padding: 12px 24px 26px; overflow: auto; font-size: 14px; }
 @media (max-width: 540px) {
   .choices span { padding: 11px 8px; font-size: 13px; }
@@ -348,7 +349,7 @@ pre { margin: 0; padding: 12px 24px 26px; overflow: auto; font-size: 14px; }
 .logo-heading{justify-content:space-between;margin-bottom:14px}
 .logo-heading h2{margin:0;font-size:24px}
 #logos button{font-size:14px;padding:11px 14px;border-radius:10px}
-#logos #logo-reset{color:var(--accent);padding:0;border:0;background:none}
+#logos #logo-reset { color: var(--accent); min-height: 44px; padding: 0 8px; border: 0; background: none; }
 #logo-drop{border:1.5px dashed var(--line);background:var(--subtle);border-radius:14px;padding:18px 10px;text-align:center}
 #logo-drop.over{background:var(--selected)}
 #logo-selected,.logo-actions{justify-content:center}
@@ -485,5 +486,7 @@ pre { margin: 0; padding: 12px 24px 26px; overflow: auto; font-size: 14px; }
 @media (max-width: 760px) {
   .jump-links { display: flex; position: sticky; top: 0; z-index: 4; gap: 6px; background: var(--paper); padding: 8px 0; }
   .jump-links button { flex: 1; padding-inline: 6px; }
-  #content, #live-panel, #code-platform { scroll-margin-top: 88px; }
+  :root { scroll-padding-top: 88px; }
+  /* Keep the upload actions in view when moving to logo settings. */
+  #logo-settings :is(input, button) { scroll-margin-top: min(16vh, 144px); }
 }

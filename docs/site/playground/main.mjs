@@ -206,36 +206,50 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   }
 
   let record;
-  let sliderTimer;
-  let sliderDeadline;
+  let previewTimer;
+  let previewDeadline;
 
-  function cancelSliderPreview() {
-    clearTimeout(sliderTimer);
-    clearTimeout(sliderDeadline);
-    sliderTimer = sliderDeadline = undefined;
+  function cancelPendingPreview() {
+    clearTimeout(previewTimer);
+    clearTimeout(previewDeadline);
+    previewTimer = previewDeadline = undefined;
     preview.removeAttribute("aria-busy");
   }
 
-  function flushSliderPreview() {
-    if (sliderTimer !== undefined) updatePreview();
+  function flushPendingPreview() {
+    if (previewTimer !== undefined) updatePreview();
   }
 
   function scheduleSliderPreview() {
+    schedulePreview(60, 200);
+  }
+
+  function onContentInput(event) {
+    // Keep paste, IME, short edits, error recovery and programmatic updates immediate.
+    const typing = ["insertText", "deleteContentBackward", "deleteContentForward"].includes(event?.inputType);
+    if (!typing || event.isComposing || !currentSvg || content.value.length < 128 || !content.value.trim()) {
+      updatePreview();
+      return;
+    }
+    schedulePreview(105, 320);
+  }
+
+  function schedulePreview(delay, deadline) {
     if (!generatedCode.ownerDocument || currentConfig?.colors?.foregroundAlpha === 0) return updatePreview();
-    // Keep the percentage, accessible value and undo group current on every input.
+    // Keep control values and the undo group current on every input.
     exporter.invalidate();
     download.removeAttribute("aria-busy");
     currentConfig = readConfig();
     record?.();
     preview.setAttribute("aria-busy", "true");
-    clearTimeout(sliderTimer);
-    sliderTimer = setTimeout(flushSliderPreview, 60);
-    // Bound the wait even during a continuous drag.
-    sliderDeadline ??= setTimeout(flushSliderPreview, 200);
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(flushPendingPreview, delay);
+    // Bound the wait even during continuous input.
+    previewDeadline ??= setTimeout(flushPendingPreview, deadline);
   }
 
   function updatePreview() {
-    if (sliderTimer !== undefined) cancelSliderPreview();
+    if (previewTimer !== undefined) cancelPendingPreview();
     exporter.invalidate();
     download.removeAttribute("aria-busy");
     const config = readConfig();
@@ -315,7 +329,7 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
     }, 2000);
   }
 
-  content.addEventListener("input", updatePreview);
+  content.addEventListener("input", onContentInput);
   theme.addEventListener("change", updatePreview);
   shapeGroup.addEventListener("change", updatePreview);
   eccGroup.addEventListener("change", updatePreview);
@@ -346,7 +360,7 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   if (generatedCode.ownerDocument) {
     // Finish before export, copy, history or a change of output format.
     for (const event of ["click", "change", "focusout", "pointerup", "pointercancel"]) {
-      document.addEventListener(event, flushSliderPreview, true);
+      document.addEventListener(event, flushPendingPreview, true);
     }
     bindInspector(document, preview, () => currentConfig);
     record = bindHistory(document, { modules, colors: colorControls, gradient: gradientControls, logo: logoControls }, copyPlainText);

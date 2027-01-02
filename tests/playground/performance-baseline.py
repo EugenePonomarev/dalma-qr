@@ -79,7 +79,9 @@ BURST = """async ({id, values, interval}) => {
     const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const send = value => {
         field.value = value;
-        field.dispatchEvent(new Event('input', {bubbles: true}));
+        field.dispatchEvent(id === 'content'
+            ? new InputEvent('input', {bubbles: true, inputType: 'insertText'})
+            : new Event('input', {bubbles: true}));
     };
     const settle = async previous => {
         const deadline = performance.now() + 5000;
@@ -152,6 +154,37 @@ def builder_bursts(page, metrics):
         result = page.evaluate(BURST, dict(id=control, values=values, interval=interval))
         metrics.update({f"{name}_{key}": value for key, value in result.items()})
 
+
+    page.evaluate("""async () => {
+        const field = document.querySelector('#content');
+        const image = document.querySelector('#preview');
+        const download = document.querySelector('#download');
+        const code = document.querySelector('#generated-code');
+        const send = (value, inputType, isComposing = false) => {
+            field.value = value;
+            field.dispatchEvent(new InputEvent('input', {bubbles: true, inputType, isComposing}));
+        };
+        const text = 'Привет 🌍 '.repeat(17);
+        send(text, 'insertFromPaste');
+        const expected = image.src, example = code.textContent;
+        if (image.hidden || download.disabled || !example) throw Error('Unicode paste failed');
+        send(text + 'a', 'insertText');
+        if (!image.hasAttribute('aria-busy')) throw Error('Expected a pending edit');
+        send('', 'deleteContentBackward');
+        if (!image.hidden || !download.disabled || image.hasAttribute('aria-busy'))
+            throw Error('Clear did not cancel pending input');
+        send('x'.repeat(5000), 'insertFromPaste');
+        if (!image.hidden || !download.disabled) throw Error('Oversized paste accepted');
+        send(text, 'insertText');
+        if (image.src !== expected || download.disabled) throw Error('Recovery failed');
+        send(text + '字', 'insertCompositionText', true);
+        if (image.src === expected || image.hidden) throw Error('Composition did not update');
+        send(text, 'deleteContentBackward');
+        field.dispatchEvent(new Event('change', {bubbles: true}));
+        if (image.src !== expected || code.textContent !== example || image.hasAttribute('aria-busy'))
+            throw Error('Final Unicode edit did not flush');
+        await image.decode();
+    }""")
 
     # Keep the original long-payload benchmarks independent of the extra controls.
     page.evaluate(EDIT, "https://example.org")

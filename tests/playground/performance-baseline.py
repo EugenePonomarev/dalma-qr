@@ -69,6 +69,75 @@ EDIT = """async value => {
 }"""
 
 
+# Synthetic input at target intervals. Keep events in separate tasks and include
+# main-thread scheduling delays in wall time. No module interception in this mode.
+BURST = """async ({id, values, interval}) => {
+    const field = document.getElementById(id);
+    const image = document.querySelector('#preview');
+    const code = document.querySelector('#generated-code');
+    const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const send = value => {
+        field.value = value;
+        field.dispatchEvent(new Event('input', {bubbles: true}));
+    };
+    const settle = async previous => {
+        const deadline = performance.now() + 5000;
+        while (true) {
+            if (performance.now() > deadline) throw Error('Preview did not settle: ' + id);
+            const src = image.src;
+            if (src !== previous && !image.hidden) {
+                try { await image.decode(); }
+                catch (error) { if (src !== image.src) continue; throw error; }
+                await frames();
+                if (src === image.src && image.naturalWidth) return;
+            }
+            await pause(10);
+        }
+    };
+    const before = image.src;
+    let writes = 0, busy = 0, worst = 0, late = 0, last = 0;
+    const observer = new MutationObserver(records => writes += records.length);
+    observer.observe(image, {attributes: true, attributeFilter: ['src']});
+    const start = performance.now();
+    for (const [i, value] of values.entries()) {
+        const due = start + i * interval;
+        if (i) await pause(Math.max(0, due - performance.now()));
+        last = performance.now();
+        late = Math.max(late, last - due);
+        send(value);
+        const elapsed = performance.now() - last;
+        busy += elapsed;
+        worst = Math.max(worst, elapsed);
+    }
+    await settle(before);
+    const end = performance.now();
+    observer.disconnect();
+    const finalSrc = image.src, finalCode = code.textContent;
+    if (!finalCode.trim() || field.value !== values.at(-1)) throw Error('Invalid final state: ' + id);
+    // Replay the final value alone from a different state, outside the timing window.
+    send(values[0]);
+    await settle(finalSrc);
+    const intermediate = image.src;
+    send(values.at(-1));
+    await settle(intermediate);
+    if (image.src !== finalSrc || code.textContent !== finalCode)
+        throw Error('Burst and single input disagree: ' + id);
+    return {events: values.length, srcWrites: writes, handlerSumMs: busy, maxHandlerMs: worst,
+            maxDelayMs: late, lastToPreviewMs: end - last, totalMs: end - start};
+}"""
+
+
+def builder_bursts(page, metrics):
+    page.evaluate(EDIT, "x" * 590)
+    for name, control, values, interval in (
+        ("typing", "content", ["x" * n for n in range(591, 601)], 80),
+        ("slider", "module-scale", [str(n) for n in range(65, 77)], 16),
+    ):
+        result = page.evaluate(BURST, dict(id=control, values=values, interval=interval))
+        metrics.update({f"{name}_{key}": value for key, value in result.items()})
+
+
 def profile_web_module():
     """Time nested encoder calls without relying on Kotlin/JS mangled method names."""
     source = (SITE / "web/dalma-qr-dalma-qr-web.mjs").read_text(encoding="utf-8")
@@ -224,7 +293,7 @@ def resource_breakdown(entries, files):
     return dict(groups=groups, entries=sorted(entries, key=lambda e: -e["transferBytes"]))
 
 
-def measure(page, url, row, files, profile=False):
+def measure(page, url, row, files, profile=False, bursts=False):
     errors = row["errors"]
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
@@ -262,7 +331,9 @@ def measure(page, url, row, files, profile=False):
     if files is not None:
         row["resources"] = resource_breakdown(entries, files)
     if row["page"] == "playground":
-        if profile:
+        if bursts:
+            builder_bursts(page, metrics)
+        elif profile:
             profile_edits(page, metrics)
         else:
             builder(page, metrics)
@@ -352,6 +423,8 @@ def main():
     parser.add_argument("--resources", action="store_true",
                         help="Capture navigation and resource timing before Builder interactions")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--builder-bursts", action="store_true",
+                       help="Measure rapid text and scale updates and verify final SVG and code")
     modes.add_argument("--builder-profile", action="store_true",
                        help="Break down synchronous updates, decode and frame waits on Builder only")
     modes.add_argument("--gallery-comparison", action="store_true",
@@ -361,6 +434,9 @@ def main():
     if args.gallery_comparison:
         args.pages = ["gallery"]
         output = OUT.with_name("gallery-comparison.json")
+    if args.builder_bursts:
+        args.pages = ["playground"]
+        output = OUT.with_name("builder-bursts.json")
     if args.builder_profile:
         args.pages = ["playground"]
         output = OUT.with_name("builder-profile.json")
@@ -397,7 +473,8 @@ def main():
                                         status=200, content_type="text/javascript", body=web_module))
                                     page.route("**/playground/main.mjs", lambda route: route.fulfill(
                                         status=200, content_type="text/javascript", body=module))
-                                measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files, args.builder_profile)
+                                measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files,
+                                        args.builder_profile, args.builder_bursts)
                                 if args.gallery_comparison:
                                     compare_gallery(page, row)
                             except Exception as exc:

@@ -25,7 +25,7 @@ export function finderGeometry(themeId, outer, center) {
   };
 }
 
-export function percentControl(document, id, refresh) {
+export function percentControl(document, id, refresh, slide = refresh) {
   const slider = document.querySelector("#" + id);
   const number = document.querySelector("#" + id + "-number");
   const reset = document.querySelector("#" + id + "-reset");
@@ -52,7 +52,7 @@ export function percentControl(document, id, refresh) {
 
   slider.addEventListener("input", () => {
     override = Number(slider.value);
-    refresh();
+    slide();
   });
   number.addEventListener("input", () => {
     if (number.value === "" || !number.validity.valid) {
@@ -134,9 +134,9 @@ function quietZoneControl(document, refresh) {
   };
 }
 
-export function createModuleControls(document, refresh) {
-  const scale = percentControl(document, "module-scale", refresh);
-  const radius = percentControl(document, "corner-radius", refresh);
+export function createModuleControls(document, refresh, slide = refresh) {
+  const scale = percentControl(document, "module-scale", refresh, slide);
+  const radius = percentControl(document, "corner-radius", refresh, slide);
   const zone = quietZoneControl(document, refresh);
   const diamondTip = document.querySelector("#diamond-tip");
   const patterns = document.querySelector("#patterns");

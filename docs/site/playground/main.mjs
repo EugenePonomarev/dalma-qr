@@ -95,9 +95,9 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   const codePlatformGroup = document.querySelector("#code-platform");
   const codePlatformValue = () => codePlatformGroup.querySelector("input:checked").value;
 
-  const logoControls = createLogoControls(document, updatePreview);
+  const logoControls = createLogoControls(document, updatePreview, scheduleSliderPreview);
   const gradientControls = createGradientControls(document, updatePreview);
-  const colorControls = createColorControls(document, updatePreview);
+  const colorControls = createColorControls(document, updatePreview, scheduleSliderPreview);
 
   const preview = document.querySelector("#preview");
   const status = document.querySelector("#status");
@@ -117,7 +117,7 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   let describeChecks;
   let currentConfig;
 
-  const modules = createModuleControls(document, updatePreview);
+  const modules = createModuleControls(document, updatePreview, scheduleSliderPreview);
 
   const finders = createFinderControls(document, updatePreview, adapter, web.renderStyledQrSvg);
 
@@ -206,7 +206,36 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   }
 
   let record;
+  let sliderTimer;
+  let sliderDeadline;
+
+  function cancelSliderPreview() {
+    clearTimeout(sliderTimer);
+    clearTimeout(sliderDeadline);
+    sliderTimer = sliderDeadline = undefined;
+    preview.removeAttribute("aria-busy");
+  }
+
+  function flushSliderPreview() {
+    if (sliderTimer !== undefined) updatePreview();
+  }
+
+  function scheduleSliderPreview() {
+    if (!generatedCode.ownerDocument || currentConfig?.colors?.foregroundAlpha === 0) return updatePreview();
+    // Keep the percentage, accessible value and undo group current on every input.
+    exporter.invalidate();
+    download.removeAttribute("aria-busy");
+    currentConfig = readConfig();
+    record?.();
+    preview.setAttribute("aria-busy", "true");
+    clearTimeout(sliderTimer);
+    sliderTimer = setTimeout(flushSliderPreview, 60);
+    // Bound the wait even during a continuous drag.
+    sliderDeadline ??= setTimeout(flushSliderPreview, 200);
+  }
+
   function updatePreview() {
+    if (sliderTimer !== undefined) cancelSliderPreview();
     exporter.invalidate();
     download.removeAttribute("aria-busy");
     const config = readConfig();
@@ -315,6 +344,10 @@ export function initPlayground(document, analyze = web.analyzeStyledQrScanabilit
   updatePreview();
 
   if (generatedCode.ownerDocument) {
+    // Finish before export, copy, history or a change of output format.
+    for (const event of ["click", "change", "focusout", "pointerup", "pointercancel"]) {
+      document.addEventListener(event, flushSliderPreview, true);
+    }
     bindInspector(document, preview, () => currentConfig);
     record = bindHistory(document, { modules, colors: colorControls, gradient: gradientControls, logo: logoControls }, copyPlainText);
 

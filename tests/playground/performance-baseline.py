@@ -86,7 +86,7 @@ BURST = """async ({id, values, interval}) => {
         while (true) {
             if (performance.now() > deadline) throw Error('Preview did not settle: ' + id);
             const src = image.src;
-            if (src !== previous && !image.hidden) {
+            if (src !== previous && !image.hidden && !image.hasAttribute("aria-busy")) {
                 try { await image.decode(); }
                 catch (error) { if (src !== image.src) continue; throw error; }
                 await frames();
@@ -123,6 +123,21 @@ BURST = """async ({id, values, interval}) => {
     await settle(intermediate);
     if (image.src !== finalSrc || code.textContent !== finalCode)
         throw Error('Burst and single input disagree: ' + id);
+    if (id !== "content") {
+        field.dispatchEvent(new Event("change", {bubbles: true}));
+        send(values[0]);
+        const label = document.getElementById(id + "-label");
+        const percent = id.startsWith("logo-") ? label.textContent : field.getAttribute("aria-valuetext");
+        if (percent !== values[0] + "%")
+            throw Error("Slider value lagged behind input: " + id);
+        field.dispatchEvent(new Event("change", {bubbles: true}));
+        if (image.src !== intermediate || image.hasAttribute("aria-busy"))
+            throw Error("Slider change did not flush the pending preview");
+        document.querySelector("#undo").click();
+        if (image.src !== finalSrc || code.textContent !== finalCode) throw Error("Slider undo failed");
+        document.querySelector("#redo").click();
+        if (image.src !== intermediate) throw Error("Slider redo failed");
+    }
     return {events: values.length, srcWrites: writes, handlerSumMs: busy, maxHandlerMs: worst,
             maxDelayMs: late, lastToPreviewMs: end - last, totalMs: end - start};
 }"""
@@ -136,6 +151,30 @@ def builder_bursts(page, metrics):
     ):
         result = page.evaluate(BURST, dict(id=control, values=values, interval=interval))
         metrics.update({f"{name}_{key}": value for key, value in result.items()})
+
+
+    # Keep the original long-payload benchmarks independent of the extra controls.
+    page.evaluate(EDIT, "https://example.org")
+    page.evaluate("""() => {
+        document.querySelector('input[name="shape"][value="rounded-square"]').click();
+        const opacity = document.querySelector('#foreground-opacity');
+        for (const value of ['0', '100']) {
+            opacity.value = value;
+            opacity.dispatchEvent(new Event('input', {bubbles: true}));
+            if (document.querySelector('#download').disabled !== (value === '0'))
+                throw Error('Opacity export guard did not update synchronously');
+        }
+    }""")
+    for control, first in (("corner-radius", 25), ("foreground-opacity", 80),
+                           ("logo-size", 10), ("logo-padding", 0),
+                           ("logo-radius", 20), ("logo-opacity", 80)):
+        if control == "logo-size":
+            page.evaluate("document.querySelector('#logo-demo').click()")
+            page.wait_for_function("!document.querySelector('#logo-settings').hidden")
+        page.evaluate("document.querySelector('#preview').decode()")
+        values = [str(n) for n in range(first, first + 12)]
+        result = page.evaluate(BURST, dict(id=control, values=values, interval=16))
+        metrics.update({f"{control}_{key}": value for key, value in result.items()})
 
 
 def profile_web_module():

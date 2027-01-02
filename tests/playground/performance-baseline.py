@@ -145,6 +145,88 @@ BURST = """async ({id, values, interval}) => {
 }"""
 
 
+def builder_actions(page, metrics):
+    """Trigger actions in the input task so a debounce timer cannot mask stale state."""
+    page.evaluate("""() => {
+        const field = document.querySelector('#content');
+        const image = document.querySelector('#preview');
+        const code = document.querySelector('#generated-code');
+        const old = 'x'.repeat(160);
+        const target = old + 'Я';
+        const send = (value, inputType) => {
+            field.value = value;
+            field.dispatchEvent(new InputEvent('input', {bubbles: true, inputType}));
+        };
+        const replace = value => {
+            send(value, 'insertFromPaste');
+            field.dispatchEvent(new Event('change', {bubbles: true}));
+        };
+        const pending = () => {
+            replace(old);
+            send(target, 'insertText');
+            if (!image.hasAttribute('aria-busy')) throw Error('No pending edit');
+        };
+        const check = (value, src) => {
+            if (field.value !== value || image.hidden || image.src !== src || image.hasAttribute('aria-busy'))
+                throw Error('Unexpected preview or content');
+        };
+        replace(target);
+        const expected = image.src;
+        const example = code.textContent;
+        replace(old);
+        const previous = image.src;
+        if (expected === previous || !example || example === code.textContent)
+            throw Error('Indistinguishable fixtures');
+        pending();
+        document.querySelector('#undo').click();
+        check(old, previous);
+        document.querySelector('#redo').click();
+        check(target, expected);
+        // Capture only the text passed by this page, leaving the OS clipboard untouched.
+        let copied;
+        Object.defineProperty(navigator, 'clipboard', {value: {
+            writeText: async text => { copied = text; }
+        }});
+        pending();
+        document.querySelector('#copy-code').click();
+        check(target, expected);
+        if (copied !== example) throw Error('Stale generated example');
+        pending();
+        document.querySelector('#expand-qr').click();
+        const dialog = document.querySelector('#large-qr');
+        if (!dialog.open || dialog.querySelector('img').src !== expected)
+            throw Error('Stale expanded preview');
+        dialog.close();
+        window.bench.action = ({size, delayed}) => {
+            if (delayed) pending();
+            else replace(target);
+            document.querySelector('#download button[value="' + size + '"]').click();
+            check(target, expected);
+        };
+    }""")
+    metrics.update(historyPass=1, copyPass=1, inspectorPass=1)
+    for size in ("", "512", "2048"):
+        outputs = []
+        for delayed in (False, True):
+            with page.expect_download(timeout=10000) as pending:
+                page.evaluate("args => bench.action(args)", dict(size=size, delayed=delayed))
+            download = pending.value
+            data = download.path().read_bytes()
+            download.delete()
+            if size:
+                if data[:8] != b"\x89PNG\r\n\x1a\n" or data[16:24] != int(size).to_bytes(4, "big") * 2:
+                    raise AssertionError(f"Invalid PNG {size}")
+            elif data.decode("utf-8") != page.evaluate(
+                "decodeURIComponent(document.querySelector('#preview').src.split(',')[1])"
+            ):
+                raise AssertionError("Download differs from SVG preview")
+            outputs.append(data)
+            page.wait_for_function("!document.querySelector('#download').disabled")
+        if outputs[0] != outputs[1]:
+            raise AssertionError(f"Stale export: {size or 'SVG'}")
+        metrics[f"png{size}Match" if size else "svgMatch"] = 1
+
+
 def builder_bursts(page, metrics):
     page.evaluate(EDIT, "x" * 590)
     for name, control, values, interval in (
@@ -365,7 +447,7 @@ def resource_breakdown(entries, files):
     return dict(groups=groups, entries=sorted(entries, key=lambda e: -e["transferBytes"]))
 
 
-def measure(page, url, row, files, profile=False, bursts=False):
+def measure(page, url, row, files, profile=False, bursts=False, actions=False):
     errors = row["errors"]
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(f"{r.status} {r.url}") if r.status >= 400 else None)
@@ -403,7 +485,9 @@ def measure(page, url, row, files, profile=False, bursts=False):
     if files is not None:
         row["resources"] = resource_breakdown(entries, files)
     if row["page"] == "playground":
-        if bursts:
+        if actions:
+            builder_actions(page, metrics)
+        elif bursts:
             builder_bursts(page, metrics)
         elif profile:
             profile_edits(page, metrics)
@@ -495,6 +579,8 @@ def main():
     parser.add_argument("--resources", action="store_true",
                         help="Capture navigation and resource timing before Builder interactions")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--builder-actions", action="store_true",
+                       help="Verify history, copy, inspector and downloads during pending input")
     modes.add_argument("--builder-bursts", action="store_true",
                        help="Measure rapid text and scale updates and verify final SVG and code")
     modes.add_argument("--builder-profile", action="store_true",
@@ -506,6 +592,9 @@ def main():
     if args.gallery_comparison:
         args.pages = ["gallery"]
         output = OUT.with_name("gallery-comparison.json")
+    if args.builder_actions:
+        args.pages = ["playground"]
+        output = OUT.with_name("builder-actions.json")
     if args.builder_bursts:
         args.pages = ["playground"]
         output = OUT.with_name("builder-bursts.json")
@@ -546,7 +635,7 @@ def main():
                                     page.route("**/playground/main.mjs", lambda route: route.fulfill(
                                         status=200, content_type="text/javascript", body=module))
                                 measure(page, f"http://127.0.0.1:{server.server_port}/{name}.html", row, files,
-                                        args.builder_profile, args.builder_bursts)
+                                        args.builder_profile, args.builder_bursts, args.builder_actions)
                                 if args.gallery_comparison:
                                     compare_gallery(page, row)
                             except Exception as exc:

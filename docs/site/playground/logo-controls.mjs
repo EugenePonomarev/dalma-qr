@@ -34,7 +34,7 @@ export async function identifyLogo(asset) {
   return original?.dataUri === asset.dataUri ? original : asset;
 }
 
-export function createLogoControls(document, refresh) {
+export function createLogoControls(document, refresh, slide = refresh) {
   const get = id => document.querySelector("#logo-" + id);
   const file = get("file");
   const drop = get("drop");
@@ -166,10 +166,12 @@ export function createLogoControls(document, refresh) {
     sync();
   });
   hex.addEventListener("blur", () => setColor(backgroundHex));
-  radius.addEventListener("input", sync);
-  opacity.addEventListener("input", sync);
-  size.addEventListener("input", sync);
-  padding.addEventListener("input", sync);
+  for (const control of [radius, opacity, size, padding]) {
+    control.addEventListener("input", () => {
+      updateLabels();
+      slide();
+    });
+  }
   get("remove").addEventListener("click", () => { reset(); refresh(); });
   get("reset").addEventListener("click", () => { reset(); refresh(); });
   document.querySelector("#reset").addEventListener("click", reset);
